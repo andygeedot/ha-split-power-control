@@ -100,7 +100,7 @@ Fan modes, switching off when too warm, a night entity and all measured values a
 - **If Home Assistant fails,** homeassistant-mitsubishi leaves the unit with the last reported temperature. In the worst case it stays off or keeps heating until Home Assistant is back. ESPHome returns to the internal sensor after `remote_temperature_timeout`.
 - **Restarting Home Assistant** can make the unit stop for a few minutes, because it briefly uses its internal sensor.
 - **The Wi-Fi adapter can hang** for 20 minutes or longer when remote temperature is used ([issue 47](https://github.com/pymitsubishi/homeassistant-mitsubishi/issues/47)). The integration reports this as a problem but cannot fix it.
-- **MELCloud:** in our test its polling briefly pushed out the remote temperature. Better disable that integration.
+- **Disable the MELCloud integration.** While it was running next to homeassistant-mitsubishi, the unit kept dropping the remote temperature for a moment and using its internal sensor, which also made it stop. All 35 cases in six days came 90 to 120 seconds after a MELCloud poll. After the integration was disabled, there were none in the checks that followed. The unit's own connection to the MELCloud app could stay.
 
 ## Help and feedback
 

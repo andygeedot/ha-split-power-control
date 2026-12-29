@@ -291,7 +291,7 @@
       "message": "Die Klima-Entität bietet keine Lüfterstufen an. Ohne sie klappt die Regelung an milden Tagen nicht."
     },
     "melcloud": {
-      "message": "MELCloud ist ebenfalls aktiv. In unserem Test verdrängte die Abfrage kurz die gemeldete Temperatur. Besser deaktivieren."
+      "message": "MELCloud ist ebenfalls aktiv. Bitte diese Integration deaktivieren: Am Testgerät verdrängte ihre Abfrage immer wieder die gemeldete Temperatur, und die Klima schaltete ab."
     },
     "nothing_assumed": {
       "message": "Nichts, du hast alle Fragen beantwortet."

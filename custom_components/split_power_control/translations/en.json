@@ -291,7 +291,7 @@
       "message": "The climate entity offers no fan modes. Without them mild days are not regulated properly."
     },
     "melcloud": {
-      "message": "MELCloud is active too. In our test its polling briefly replaced the reported temperature. Better disable it."
+      "message": "MELCloud is active too. Disable that integration: on the test unit its polling kept pushing out the reported temperature, and the unit stopped."
     },
     "nothing_assumed": {
       "message": "Nothing, you answered all questions."

@@ -98,7 +98,7 @@ Lüfterstufen, Abschalten bei zu warmem Raum, eine Entität für die Nacht und a
 - **Fällt Home Assistant aus,** bleibt die Klima mit homeassistant-mitsubishi beim zuletzt gemeldeten Wert. Im schlimmsten Fall bleibt sie aus oder heizt weiter, bis Home Assistant zurück ist. ESPHome wechselt nach `remote_temperature_timeout` auf den internen Fühler.
 - **Ein Neustart von Home Assistant** kann die Klima für ein paar Minuten anhalten, weil sie kurz ihren internen Fühler benutzt.
 - **Der WLAN-Adapter kann sich** mit Remote-Temperatur für 20 Minuten oder länger **aufhängen** ([Issue 47](https://github.com/pymitsubishi/homeassistant-mitsubishi/issues/47)). Die Integration meldet das als Problem, beheben kann sie es nicht.
-- **MELCloud:** In unserem Test verdrängte die Abfrage kurz die Remote-Temperatur. Diese Integration besser deaktivieren.
+- **MELCloud-Integration deaktivieren.** Solange sie neben homeassistant-mitsubishi lief, verwarf die Klima immer wieder kurz die Remote-Temperatur und nahm ihren internen Fühler, dadurch schaltete sie auch ab. Alle 35 Fälle in sechs Tagen kamen 90 bis 120 Sekunden nach einer MELCloud-Abfrage. Nach dem Deaktivieren trat das in den folgenden Kontrollen nicht mehr auf. Die Verbindung der Klima zur MELCloud-App konnte bleiben.
 
 ## Hilfe und Rückmeldungen
 

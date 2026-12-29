@@ -25,7 +25,7 @@ Stop and explain if one of these fails:
 | Power updates at least once per minute | history |
 | Room sensor is not the unit's own | ask the user where it is |
 
-Is another automation already writing a remote temperature, moving the setpoint or switching the fan? It has to be turned off first, with the user's consent. The same applies to a loaded MELCloud integration.
+Is another automation already writing a remote temperature, moving the setpoint or switching the fan? It has to be turned off first, with the user's consent. The same applies to a loaded MELCloud integration (`melcloud`, `melcloud_home`, `melcloudhome`): its polling made the test unit drop the remote temperature and stop.
 
 ## 2. Install and set up
 

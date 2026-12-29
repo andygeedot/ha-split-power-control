@@ -9,6 +9,8 @@
 [![Validate](https://github.com/andygeedot/ha-split-power-control/actions/workflows/validate.yml/badge.svg)](https://github.com/andygeedot/ha-split-power-control/actions/workflows/validate.yml)
 [![Lizenz](https://img.shields.io/github/license/andygeedot/ha-split-power-control)](LICENSE)
 
+<a href="https://ko-fi.com/andygeedot"><img src="docs/images/coffee.de.png" alt="Kaffee spendieren auf Ko-fi" width="200"></a>
+
 **Hält die Raumtemperatur gleichmäßig, indem es die Heizleistung einer Mitsubishi-Split-Klima regelt und nicht nur den Sollwert.** Eine Home-Assistant-Integration für Geräte, die über [homeassistant-mitsubishi](https://github.com/pymitsubishi/homeassistant-mitsubishi) oder [ESPHome CN105](https://github.com/MitsubishiCN105ESPHome/MitsubishiCN105ESPHome) angebunden sind.
 
 > [!WARNING]

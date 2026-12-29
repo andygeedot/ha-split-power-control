@@ -9,6 +9,8 @@
 [![Validate](https://github.com/andygeedot/ha-split-power-control/actions/workflows/validate.yml/badge.svg)](https://github.com/andygeedot/ha-split-power-control/actions/workflows/validate.yml)
 [![License](https://img.shields.io/github/license/andygeedot/ha-split-power-control)](LICENSE)
 
+<a href="https://ko-fi.com/andygeedot"><img src="docs/images/coffee.en.png" alt="Treat me to a coffee on Ko-fi" width="200"></a>
+
 **Keeps a room at an even temperature by controlling the heating power of a Mitsubishi split unit, not just its setpoint.** A Home Assistant integration for units connected through [homeassistant-mitsubishi](https://github.com/pymitsubishi/homeassistant-mitsubishi) or [ESPHome CN105](https://github.com/MitsubishiCN105ESPHome/MitsubishiCN105ESPHome).
 
 > [!WARNING]

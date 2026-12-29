@@ -2,6 +2,8 @@
 
 # Split Power Control
 
+![Eine lächelnde Klima wärmt eine schlafende Katze, während es draußen schneit](docs/images/banner.png)
+
 [![Release](https://img.shields.io/github/v/release/andygeedot/ha-split-power-control?include_prereleases)](https://github.com/andygeedot/ha-split-power-control/releases)
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2026.10%2B-41BDF5?logo=homeassistant&logoColor=white)](https://www.home-assistant.io)
 [![Validate](https://github.com/andygeedot/ha-split-power-control/actions/workflows/validate.yml/badge.svg)](https://github.com/andygeedot/ha-split-power-control/actions/workflows/validate.yml)

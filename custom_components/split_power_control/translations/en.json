@@ -66,7 +66,7 @@
       "already_configured": "This air conditioner is already set up."
     },
     "create_entry": {
-      "connect": "One step is left: enter the sensor \"Reported temperature\" of this integration as the external temperature of your unit.\n\n- Mitsubishi integration: enable experimental features, choose it as \"External Temperature Sensor\" and set \"Temperature Source\" to \"Remote\".\n- ESPHome CN105: use it as remote temperature source.\n\nThe switch \"Control\" is off. Until you turn it on, the integration only calculates and passes on the real room temperature."
+      "connect": "One step is left: enter the sensor \"Reported temperature\" of this integration as the external temperature of your unit.\n\n- Mitsubishi integration: enable experimental features, choose it as \"External Temperature Sensor\" and set \"Temperature Source\" to \"Remote\".\n- ESPHome CN105: use it as remote temperature source.\n\nThe switch \"Control\" is off. Until you turn it on, the integration only calculates and passes on the real room temperature.\n\nYou keep setting the target temperature on the air conditioner."
     }
   },
   "options": {

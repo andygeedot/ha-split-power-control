@@ -66,7 +66,7 @@
       "already_configured": "Diese Klima ist schon eingerichtet."
     },
     "create_entry": {
-      "connect": "Ein Schritt fehlt noch: Trage den Sensor „Gemeldete Temperatur“ dieser Integration als externe Temperatur deiner Klima ein.\n\n- Mitsubishi-Integration: experimentelle Funktionen einschalten, ihn als „External Temperature Sensor“ wählen und „Temperature Source“ auf „Remote“ stellen.\n- ESPHome CN105: als Quelle für die Remote-Temperatur eintragen.\n\nDer Schalter „Regelung“ ist aus. Bis du ihn einschaltest, rechnet die Integration nur mit und gibt die echte Raumtemperatur weiter."
+      "connect": "Ein Schritt fehlt noch: Trage den Sensor „Gemeldete Temperatur“ dieser Integration als externe Temperatur deiner Klima ein.\n\n- Mitsubishi-Integration: experimentelle Funktionen einschalten, ihn als „External Temperature Sensor“ wählen und „Temperature Source“ auf „Remote“ stellen.\n- ESPHome CN105: als Quelle für die Remote-Temperatur eintragen.\n\nDer Schalter „Regelung“ ist aus. Bis du ihn einschaltest, rechnet die Integration nur mit und gibt die echte Raumtemperatur weiter.\n\nDie Solltemperatur stellst du weiterhin an der Klima ein."
     }
   },
   "options": {

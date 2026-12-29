@@ -20,12 +20,16 @@ Mitsubishi-Geräten kann man die Raumtemperatur von außen vorgeben („Remote T
 
 Diese Integration arbeitet in zwei Schritten, einmal pro Minute:
 
+![Schaubild der Regelung](docs/images/loop.de.png)
+
 1. **Raum → Leistung.** Aus Raumtemperatur, Sollwert und Außentemperatur berechnet sie, wie viel Watt gerade nötig sind.
 2. **Leistung → gemeldete Temperatur.** Sie vergleicht das mit der gemessenen Leistung und meldet der Klima eine etwas höhere oder niedrigere Raumtemperatur, sodass sie auf diese Leistung geht und dort bleibt.
 
-Außerdem **schaltet sie den Lüfter** zwischen einer leisen und einer stärkeren Stufe um. Das war entscheidend: Die Mindestleistung hängt am Lüfter, und allein über die Temperatur kommt man nicht darunter. [So funktioniert es](docs/how-it-works.md) (englisch) beschreibt, auf welche Probleme wir gestoßen sind und wie wir sie gelöst haben.
+Außerdem **schaltet sie den Lüfter** zwischen einer leisen und einer stärkeren Stufe um. Das war entscheidend: Die Mindestleistung hängt am Lüfter, und allein über die Temperatur kommt man nicht darunter. [So funktioniert es](docs/how-it-works.de.md) zeigt mit Diagrammen, auf welche Probleme wir gestoßen sind und wie wir sie gelöst haben.
 
-**Ergebnis am Testgerät:** Der Raum lag 88 % statt 67 % der Zeit höchstens 0,2 K neben dem Sollwert. Grundlage sind vier milde Tage (5 bis 12 °C, ohne Lüften), das ist kein Versprechen für andere Wohnungen. Eine Energieersparnis konnten wir **nicht** messen.
+**Ergebnis am Testgerät:** Der Raum lag 88 % statt 69 % der Zeit höchstens 0,2 K neben dem Sollwert. Grundlage sind gut fünf milde Tage (5 bis 12 °C), das ist kein Versprechen für andere Wohnungen. Eine Energieersparnis konnten wir **nicht** messen.
+
+![Anteil der Zeit höchstens 0,2 K neben dem Sollwert, vorher und nachher](docs/images/result.de.png)
 
 ## Was du brauchst
 

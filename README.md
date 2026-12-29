@@ -20,12 +20,16 @@ Mitsubishi units can be told the room temperature from outside ("remote temperat
 
 This integration works in two steps, once per minute:
 
+![How the controller works](docs/images/loop.en.png)
+
 1. **Room → power.** From room temperature, setpoint and outdoor temperature it works out how many watts are needed right now.
 2. **Power → reported temperature.** It compares that with the measured power and reports a slightly higher or lower room temperature, so the unit moves to that power and stays there.
 
 It also **switches the fan** between a quiet and a stronger mode. This turned out to be essential: the lowest power depends on the fan, and temperature alone cannot get below it. [How it works](docs/how-it-works.md) describes the problems we ran into and how each was solved.
 
-**Result on the test unit:** the room was within ±0.2 K of the target 88 % of the time instead of 67 %. This comes from four mild days (5 to 12 °C, without airing) and is not a promise for other homes. We could **not** measure any energy savings.
+**Result on the test unit:** the room was within ±0.2 K of the target 88 % of the time instead of 69 %. This comes from a good five days of mild weather (5 to 12 °C) and is not a promise for other homes. We could **not** measure any energy savings.
+
+![Share of time within 0.2 K of the target, before and after](docs/images/result.en.png)
 
 ## What you need
 

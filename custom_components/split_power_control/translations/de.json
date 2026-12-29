@@ -52,7 +52,8 @@
     },
     "error": {
       "same_fan": "Die beiden Lüfterstufen müssen verschieden sein.",
-      "same_room": "Das ist derselbe Fühler wie der erste."
+      "same_room": "Das ist derselbe Fühler wie der erste.",
+      "melcloud_climate": "Diese Entität kommt aus MELCloud. Über die Cloud lässt sich keine Raumtemperatur vorgeben. Wähle die Entität aus homeassistant-mitsubishi oder ESPHome."
     },
     "abort": {
       "already_configured": "Diese Klima ist schon eingerichtet."

@@ -19,6 +19,8 @@ from .controller import Profile
 from .sources import climate_temperature, suggest, to_celsius, to_stage, to_watts
 
 HOUSE = [c.CONF_CAPACITY, c.CONF_AREA, c.CONF_INSULATION, c.CONF_OTHER_HEATING]
+# They run through the cloud and cannot pass on a room temperature.
+MELCLOUD = ("melcloud", "melcloud_home", "melcloudhome")
 OPTIONAL_SOURCES = [c.CONF_STAGE, c.CONF_ROOM_2, c.CONF_NIGHT]
 VALUES = {
     "floor_quiet": (30, 2000, "W"),
@@ -137,7 +139,7 @@ def find_warnings(hass: HomeAssistant, climate: str, data: dict[str, Any]) -> li
         found.append("bad_stage")
     if not _fan_modes(hass, climate):
         found.append("no_fan")
-    for domain in ("melcloud", "melcloud_home", "melcloudhome"):
+    for domain in MELCLOUD:
         if any(e.state is ConfigEntryState.LOADED for e in hass.config_entries.async_entries(domain)):
             found.append("melcloud")
             break
@@ -170,15 +172,18 @@ class SplitPowerConfigFlow(ConfigFlow, domain=c.DOMAIN):
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Which air conditioner?"""
-        if user_input is not None:
+        errors: dict[str, str] = {}
+        entry = er.async_get(self.hass).async_get(user_input[c.CONF_CLIMATE]) if user_input else None
+        if entry and entry.platform in MELCLOUD:
+            errors[c.CONF_CLIMATE] = "melcloud_climate"
+        elif user_input is not None:
             self.climate = user_input[c.CONF_CLIMATE]
-            entry = er.async_get(self.hass).async_get(self.climate)
             await self.async_set_unique_id(entry.id if entry else self.climate)
             self._abort_if_unique_id_configured()
             self._async_abort_entries_match({c.CONF_CLIMATE: self.climate})
             return await self.async_step_sources()
         schema = vol.Schema({vol.Required(c.CONF_CLIMATE): _entity(domain="climate")})
-        return self.async_show_form(step_id="user", data_schema=schema)
+        return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
 
     async def async_step_sources(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Where do the values come from?"""

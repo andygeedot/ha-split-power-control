@@ -52,7 +52,8 @@
     },
     "error": {
       "same_fan": "The two fan modes have to be different.",
-      "same_room": "This is the same sensor as the first one."
+      "same_room": "This is the same sensor as the first one.",
+      "melcloud_climate": "This entity comes from MELCloud. The cloud cannot pass on a room temperature. Choose the entity from homeassistant-mitsubishi or ESPHome."
     },
     "abort": {
       "already_configured": "This air conditioner is already set up."

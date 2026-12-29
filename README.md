@@ -30,7 +30,7 @@ It also **switches the fan** between a quiet and a stronger mode. This turned ou
 | | |
 |---|---|
 | Unit | Mitsubishi Electric split unit in **heating** mode, **one indoor unit per outdoor unit**. Multi-split and cooling are not supported. |
-| Connection | homeassistant-mitsubishi with *Remote* temperature source, or ESPHome CN105 |
+| Connection | homeassistant-mitsubishi with *Remote* temperature source, or ESPHome CN105. MELCloud is not enough, it cannot pass on a room temperature. |
 | Power | The unit's own reading or a smart plug or meter for the outdoor unit, updated at least once per minute |
 | Room temperature | A sensor in the room, away from the air stream |
 | Outdoor temperature | From the unit or any other sensor |

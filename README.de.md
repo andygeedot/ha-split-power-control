@@ -30,7 +30,7 @@ Außerdem **schaltet sie den Lüfter** zwischen einer leisen und einer stärkere
 | | |
 |---|---|
 | Gerät | Mitsubishi-Electric-Split-Klima im **Heizbetrieb**, **ein Innengerät je Außengerät**. Multisplit und Kühlen werden nicht unterstützt. |
-| Anbindung | homeassistant-mitsubishi mit Temperaturquelle *Remote* oder ESPHome CN105 |
+| Anbindung | homeassistant-mitsubishi mit Temperaturquelle *Remote* oder ESPHome CN105. MELCloud reicht nicht, darüber lässt sich keine Raumtemperatur vorgeben. |
 | Leistung | Messwert der Klima oder eine messende Steckdose bzw. ein Zähler für das Außengerät, mindestens jede Minute aktuell |
 | Raumtemperatur | Ein Fühler im Raum, nicht im Luftstrom |
 | Außentemperatur | Von der Klima oder einem anderen Sensor |

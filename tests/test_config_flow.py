@@ -3,6 +3,7 @@
 import pytest
 from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
 from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.split_power_control.config_flow import find_warnings
@@ -83,6 +84,13 @@ async def test_active_melcloud_is_pointed_out(hass, freezer, domain):
     other.add_to_hass(hass)
     assert "melcloud" in find_warnings(hass, CLIMATE, SOURCES)
     other.mock_state(hass, ConfigEntryState.NOT_LOADED)  # nothing to unload at the end of the test
+
+
+async def test_climate_of_melcloud_is_refused(hass, freezer):
+    entry = er.async_get(hass).async_get_or_create("climate", "melcloudhome", "x", suggested_object_id="ac")
+    assert entry.entity_id == CLIMATE
+    FakeUnit(hass, freezer).write()
+    assert (await begin(hass))["errors"] == {"climate_entity": "melcloud_climate"}
 
 
 async def test_fan_modes_have_to_differ(hass, freezer):

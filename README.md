@@ -84,7 +84,7 @@ While the switch is off, the sensor passes on the real room temperature, rounded
 
 1. Leave **Control** off for a few hours. *Status* should show "Only calculating", and *Target power* should look plausible.
 2. Turn on **Control**.
-3. When the room is near its target and it is between -3 and 14 °C outside, press **Start measurement run**. It takes up to four hours, measures the lowest power and the reaction of your unit and replaces the assumptions. It never reports more than 1 K too warm.
+3. When the room is near its target and it is between -3 and 14 °C outside, press **Start measurement run**. It takes up to four hours, measures the lowest power and the reaction of your unit and replaces the assumptions. It never reports more than 1 K too warm. **It also changes the fan while the control switch is off.** Do not start it while another automation controls the unit.
 4. After a week or more, press **Heating curve from history**. It needs outdoor temperatures that vary by at least 5 K.
 
 ## Entities

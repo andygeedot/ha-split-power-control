@@ -18,6 +18,9 @@ INSULATION = {"good": 0.8, "average": 1.25, "poor": 2.2}
 # Share of the heat this unit has to deliver
 OTHER_HEATING = {"none": 1.0, "some": 0.7, "most": 0.4}
 GAINS = 5.0  # W/m² from people, appliances and sun
+# People tend to enter the room with the unit, but the heat also leaves through doors and inner walls. A guess that
+# is too low costs warmth on cold days, one that is too high is corrected quickly.
+LEAST_NEED = 0.5
 
 
 def heat_need(area: float, insulation: str) -> float:
@@ -35,7 +38,7 @@ def start_values(
     size = clip((capacity_kw or REF_CAPACITY) / REF_CAPACITY, 0.6, 3.0)
     home = area or REF_AREA
     need = heat_need(home, insulation or "average") / heat_need(REF_AREA, "average")
-    need = clip(need * OTHER_HEATING[other_heating or "none"], 0.2, 4.0)
+    need = clip(need * OTHER_HEATING[other_heating or "none"], LEAST_NEED, 4.0)
     ref = Profile()
     return {
         "floor_quiet": round(REF_QUIET * size, 1),

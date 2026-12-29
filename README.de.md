@@ -82,7 +82,7 @@ Solange der Schalter aus ist, gibt der Sensor die echte Raumtemperatur weiter, g
 
 1. Lass **Regelung** ein paar Stunden aus. *Status* sollte „Rechnet nur mit“ zeigen und *Zielleistung* plausibel aussehen.
 2. Schalte **Regelung** ein.
-3. Liegt der Raum nahe am Soll und hat es draußen zwischen −3 und 14 °C, drücke **Messlauf starten**. Er dauert bis zu vier Stunden, misst Mindestleistung und Reaktion deiner Klima und ersetzt die Annahmen. Er meldet nie mehr als 1 K zu warm.
+3. Liegt der Raum nahe am Soll und hat es draußen zwischen −3 und 14 °C, drücke **Messlauf starten**. Er dauert bis zu vier Stunden, misst Mindestleistung und Reaktion deiner Klima und ersetzt die Annahmen. Er meldet nie mehr als 1 K zu warm. **Er stellt den Lüfter auch dann um, wenn der Schalter „Regelung“ aus ist.** Starte ihn nicht, solange eine andere Automation die Klima steuert.
 4. Drücke nach einer Woche oder später **Heizkurve aus Verlauf**. Dafür müssen die Außentemperaturen um mindestens 5 K geschwankt haben.
 
 ## Entitäten

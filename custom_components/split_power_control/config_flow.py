@@ -223,13 +223,15 @@ class SplitPowerConfigFlow(ConfigFlow, domain=c.DOMAIN):
             )
         profile = self.options[c.CONF_PROFILE]
         assumed = [f"assumed_{key}" for key in unanswered(self.options, HOUSE)]
+        note = "small_need" if profile["curve_at_4"] < profile["floor_quiet"] else "corrects_itself"
         return self.async_show_form(
             step_id="check",
             data_schema=vol.Schema({}),
             description_placeholders={
                 "warnings": await _texts(self.hass, find_warnings(self.hass, self.climate, self.options) or ["all_good"]),
                 "assumed": await _texts(self.hass, assumed or ["nothing_assumed"]),
-                "floor": f"{profile['floor_strong']:.0f}",
+                "note": await _texts(self.hass, [note]),
+                "floor": f"{profile['floor_quiet']:.0f}",
                 "at_4": f"{profile['curve_at_4']:.0f}",
                 "at_minus_5": f"{Profile.from_dict(profile).demand(-5):.0f}",
             },

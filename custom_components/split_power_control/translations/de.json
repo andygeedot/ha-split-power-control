@@ -28,7 +28,8 @@
           "stage_entity": "Die wirklich laufende Stufe, nicht die eingestellte: „Power mode“ in der Mitsubishi-Integration, „stage_sensor“ in ESPHome. Ohne Angabe wird sie aus der Leistung geschätzt.",
           "night_entity": "Solange sie an ist, wird die lautere Lüfterstufe etwas früher benutzt. Ohne Angabe gelten immer die Grenzen für den Tag.",
           "fan_quiet": "Getestet mit „auto“: Nur dort kam das Testgerät auf seine niedrigste Leistung.",
-          "fan_strong": "Getestet mit „medium“."
+          "fan_strong": "Getestet mit „medium“.",
+          "room_2_entity": "Nur für einen zweiten Fühler an einer anderen Stelle, zum Beispiel im Flur. Sonst leer lassen."
         }
       },
       "house": {
@@ -42,17 +43,17 @@
         },
         "data_description": {
           "capacity_kw": "Steht auf dem Typenschild oder im Datenblatt, z. B. 3,2 kW. Gemeint ist die Wärmeleistung, nicht der Stromverbrauch.",
-          "heated_area": "Nachbarräume mitzählen, wenn die Türen meist offen stehen."
+          "heated_area": "Alle Räume, die sie mitheizt. Bei meist offenen Türen auch die Nachbarräume, nicht nur den Raum mit der Klima."
         }
       },
       "check": {
         "title": "Prüfung",
-        "description": "**Sensoren**\n{warnings}\n\n**Angenommen, weil leer gelassen**\n{assumed}\n\n**Startwerte (geschätzt)**\n- Mindestleistung: {floor} W\n- Leistungsbedarf bei 4 °C: {at_4} W\n- Leistungsbedarf bei −5 °C: {at_minus_5} W\n\nAlles lässt sich später in den Optionen ändern."
+        "description": "**Sensoren**\n{warnings}\n\n**Angenommen, weil leer gelassen**\n{assumed}\n\n**Startwerte (geschätzt)**\n- Kleinste Dauerleistung der Klima: {floor} W\n- Nötig bei 4 °C außen: {at_4} W\n- Nötig bei −5 °C außen: {at_minus_5} W\n{note}\n\nAlle Angaben meinen den Stromverbrauch der Klima. Die Wärme im Raum ist ein Mehrfaches davon.\n\nAlles lässt sich später in den Optionen ändern."
       }
     },
     "error": {
       "same_fan": "Die beiden Lüfterstufen müssen verschieden sein.",
-      "same_room": "Das ist derselbe Fühler wie der erste.",
+      "same_room": "Das ist derselbe Fühler wie der erste. Hast du nur einen, lass dieses Feld leer.",
       "melcloud_climate": "Diese Entität kommt aus MELCloud. Über die Cloud lässt sich keine Raumtemperatur vorgeben. Wähle die Entität aus homeassistant-mitsubishi oder ESPHome."
     },
     "abort": {
@@ -93,7 +94,8 @@
           "stage_entity": "Die wirklich laufende Stufe, nicht die eingestellte: „Power mode“ in der Mitsubishi-Integration, „stage_sensor“ in ESPHome. Ohne Angabe wird sie aus der Leistung geschätzt.",
           "night_entity": "Solange sie an ist, wird die lautere Lüfterstufe etwas früher benutzt. Ohne Angabe gelten immer die Grenzen für den Tag.",
           "fan_quiet": "Getestet mit „auto“: Nur dort kam das Testgerät auf seine niedrigste Leistung.",
-          "fan_strong": "Getestet mit „medium“."
+          "fan_strong": "Getestet mit „medium“.",
+          "room_2_entity": "Nur für einen zweiten Fühler an einer anderen Stelle, zum Beispiel im Flur. Sonst leer lassen."
         }
       },
       "behaviour": {
@@ -121,7 +123,7 @@
         },
         "data_description": {
           "capacity_kw": "Steht auf dem Typenschild oder im Datenblatt, z. B. 3,2 kW. Gemeint ist die Wärmeleistung, nicht der Stromverbrauch.",
-          "heated_area": "Nachbarräume mitzählen, wenn die Türen meist offen stehen."
+          "heated_area": "Alle Räume, die sie mitheizt. Bei meist offenen Türen auch die Nachbarräume, nicht nur den Raum mit der Klima."
         }
       },
       "values": {
@@ -142,7 +144,7 @@
     },
     "error": {
       "same_fan": "Die beiden Lüfterstufen müssen verschieden sein.",
-      "same_room": "Das ist derselbe Fühler wie der erste.",
+      "same_room": "Das ist derselbe Fühler wie der erste. Hast du nur einen, lass dieses Feld leer.",
       "floor_order": "Die Mindestleistung bei leisem Lüfter darf nicht über den anderen Mindestleistungen liegen."
     }
   },
@@ -319,6 +321,12 @@
     },
     "no_history": {
       "message": "Noch nicht genug Verlauf. Nötig sind mindestens 72 Stunden mit Außentemperaturen, die sich um 5 K oder mehr unterscheiden."
+    },
+    "small_need": {
+      "message": "Bei 4 °C ist weniger nötig, als die Klima dauerhaft mindestens zieht. Hast du alle Räume mitgezählt, die sie heizt? Wenn ja, ist sie für die Fläche groß und wird an milden Tagen öfter abschalten."
+    },
+    "corrects_itself": {
+      "message": "Das sind grobe Schätzungen. Die Regelung gleicht Abweichungen selbst aus."
     }
   }
 }

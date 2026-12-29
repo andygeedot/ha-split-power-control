@@ -58,7 +58,7 @@ Leave `switch.*_control` off. Entity IDs depend on the language of Home Assistan
 
 ## 5. Later
 
-- **Measurement run:** button `start_calibration`. Conditions: unit is heating, room within 0.7 K of the target, -3 to 14 °C outside, up to four hours, nobody changes setpoint or fan. The result is in the attributes of the `calibration` sensor.
+- **Measurement run:** button `start_calibration`. Conditions: unit is heating, room within 0.7 K of the target, -3 to 14 °C outside, up to four hours, nobody changes setpoint or fan. It changes the fan even while the control switch is off. The result is in the attributes of the `calibration` sensor.
 - **Heating curve:** button `learn_curve` after at least a week with outdoor temperatures that vary by 5 K or more.
 - **Room swings slowly:** lower *Control strength* in steps of 10 to 20 %.
 - **Always slightly too cold or too warm for hours:** adjust *Power needed at 4 °C* or learn the curve.

@@ -47,3 +47,11 @@ def test_wrong_guess_is_survivable(house, guess):
     prof = Profile.from_dict(start_values(3.2, 80, guess))
     rows, _ = run(Plant(outdoor=lambda m: 2.0, house=house), prof, hours=60)
     assert share(rows, 0.4, skip=36 * 60) > 0.85
+
+
+def test_room_only_instead_of_the_whole_home():
+    """Someone enters just the room with the unit, but the unit heats the reference home. Two cold days."""
+    prof = Profile.from_dict(start_values(3.2, 35, "good"))
+    assert prof.curve_at_4 == Profile().curve_at_4 / 2
+    rows, _ = run(Plant(outdoor=lambda m: -3.0), prof, hours=48)
+    assert share(rows, 0.4) > 0.95

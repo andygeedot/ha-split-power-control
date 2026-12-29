@@ -28,7 +28,8 @@
           "stage_entity": "The stage that is really running, not the selected one: \"Power mode\" in the Mitsubishi integration, \"stage_sensor\" in ESPHome. Estimated from the power if empty.",
           "night_entity": "While it is on, the louder fan mode is used a little earlier. Without it the daytime limits always apply.",
           "fan_quiet": "Tested with \"auto\": only there did the test unit get down to its lowest power.",
-          "fan_strong": "Tested with \"medium\"."
+          "fan_strong": "Tested with \"medium\".",
+          "room_2_entity": "Only for a second sensor in another place, for example the hallway. Otherwise leave it empty."
         }
       },
       "house": {
@@ -42,17 +43,17 @@
         },
         "data_description": {
           "capacity_kw": "On the type plate or in the data sheet, e.g. 3.2 kW. Heat output, not electrical power.",
-          "heated_area": "Include neighbouring rooms if their doors are usually open."
+          "heated_area": "All rooms it helps to heat. If doors are mostly open, include the rooms next door, not just the room with the unit."
         }
       },
       "check": {
         "title": "Check",
-        "description": "**Sensors**\n{warnings}\n\n**Assumed, because left empty**\n{assumed}\n\n**Start values (estimated)**\n- Lowest power: {floor} W\n- Power needed at 4 °C: {at_4} W\n- Power needed at -5 °C: {at_minus_5} W\n\nYou can change everything later in the options."
+        "description": "**Sensors**\n{warnings}\n\n**Assumed, because left empty**\n{assumed}\n\n**Start values (estimated)**\n- Lowest steady power of the unit: {floor} W\n- Needed at 4 °C outside: {at_4} W\n- Needed at −5 °C outside: {at_minus_5} W\n{note}\n\nAll figures are electricity used by the unit. The heat in the room is several times that.\n\nYou can change everything later in the options."
       }
     },
     "error": {
       "same_fan": "The two fan modes have to be different.",
-      "same_room": "This is the same sensor as the first one.",
+      "same_room": "This is the same sensor as the first one. If you only have one, leave this field empty.",
       "melcloud_climate": "This entity comes from MELCloud. The cloud cannot pass on a room temperature. Choose the entity from homeassistant-mitsubishi or ESPHome."
     },
     "abort": {
@@ -93,7 +94,8 @@
           "stage_entity": "The stage that is really running, not the selected one: \"Power mode\" in the Mitsubishi integration, \"stage_sensor\" in ESPHome. Estimated from the power if empty.",
           "night_entity": "While it is on, the louder fan mode is used a little earlier. Without it the daytime limits always apply.",
           "fan_quiet": "Tested with \"auto\": only there did the test unit get down to its lowest power.",
-          "fan_strong": "Tested with \"medium\"."
+          "fan_strong": "Tested with \"medium\".",
+          "room_2_entity": "Only for a second sensor in another place, for example the hallway. Otherwise leave it empty."
         }
       },
       "behaviour": {
@@ -121,7 +123,7 @@
         },
         "data_description": {
           "capacity_kw": "On the type plate or in the data sheet, e.g. 3.2 kW. Heat output, not electrical power.",
-          "heated_area": "Include neighbouring rooms if their doors are usually open."
+          "heated_area": "All rooms it helps to heat. If doors are mostly open, include the rooms next door, not just the room with the unit."
         }
       },
       "values": {
@@ -142,7 +144,7 @@
     },
     "error": {
       "same_fan": "The two fan modes have to be different.",
-      "same_room": "This is the same sensor as the first one.",
+      "same_room": "This is the same sensor as the first one. If you only have one, leave this field empty.",
       "floor_order": "The lowest power on the quiet fan must not be above the other lowest powers."
     }
   },
@@ -319,6 +321,12 @@
     },
     "no_history": {
       "message": "Not enough history yet. At least 72 hours with outdoor temperatures that differ by 5 K or more are needed."
+    },
+    "small_need": {
+      "message": "At 4 °C less is needed than the lowest power the unit can hold. Did you count all rooms it heats? If so, it is big for this area and will switch off more often on mild days."
+    },
+    "corrects_itself": {
+      "message": "These are rough estimates. The controller corrects deviations by itself."
     }
   }
 }

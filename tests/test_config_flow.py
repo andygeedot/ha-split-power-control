@@ -48,7 +48,8 @@ async def test_whole_setup(hass, freezer):
     shown = result["description_placeholders"]
     assert shown["warnings"] == "- No problems found."
     assert shown["assumed"] == "- No other heating"
-    assert shown["floor"] == "330"
+    assert shown["floor"] == "216"  # quietest stage, twice the reference unit
+    assert "rough estimates" in shown["note"]
 
     result = await configure(result["flow_id"], {})
     assert result["type"] is FlowResultType.CREATE_ENTRY
@@ -61,6 +62,15 @@ async def test_whole_setup(hass, freezer):
 
     # the same unit cannot be set up twice
     assert (await begin(hass))["reason"] == "already_configured"
+
+
+async def test_small_need_is_explained(hass, freezer):
+    FakeUnit(hass, freezer).write()
+    result = await begin(hass)
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], SOURCES)
+    answers = {"capacity_kw": 3.2, "heated_area": 35, "insulation": "good"}
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], answers)
+    assert "count all rooms" in result["description_placeholders"]["note"]
 
 
 async def test_empty_answers_are_shown_as_assumptions(hass, freezer):

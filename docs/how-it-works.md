@@ -131,7 +131,7 @@ In the test home, complete stops were felt as uncomfortable.
 Every home is different, and the test home is a special case. The setup assistant asks for the unit's heating capacity, the heated area, the insulation and other heating. From this it estimates:
 
 - **Lowest power and reaction speed,** scaled with the nominal heating capacity. The measurement run replaces them.
-- **Heating curve,** scaled with the estimated heat loss: 0.8, 1.25 or 2.2 W/K per m² for good, average or poor insulation, minus 5 W per m² for people and appliances. *Heating curve from history* replaces it.
+- **Heating curve,** scaled with the estimated heat loss: 0.8, 1.25 or 2.2 W/K per m² for good, average or poor insulation, minus 5 W per m² for people and appliances. It never goes below half of the reference home, because heat also leaves through doors and inner walls. *Heating curve from history* replaces it.
 - **Control strength,** lower for a big unit in a small home.
 
 Empty answers count as 3.2 kW, 80 m², average insulation and no other heating. These are rough rules, not measurements. We simulated homes that need 40 % less or 60 % more heat than the reference home, each with all three insulation answers. After a day and a half the room was within 0.4 K of the target at least 85 % of the time. The *Status* sensor shows which values are assumed, measured, learned or set by hand.

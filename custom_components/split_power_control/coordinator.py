@@ -331,6 +331,10 @@ class SplitPowerCoordinator(DataUpdateCoordinator[Result]):
         values = (r.target, r.room, r.power, r.outdoor)
         if full and r.climate_ok and None not in values:
             assert r.target is not None and r.room is not None and r.power is not None and r.outdoor is not None
+            if self.state["mode"] == STOPPED and now - self.state["ts"] > 90:
+                # While Home Assistant restarts, the unit uses its own sensor and may start by itself. That does
+                # not mean that stopping failed (which would block it for six hours), so begin to wait again.
+                self.state["mode_ts"] = now
             self.state = step(
                 Inputs(
                     ts=now,

@@ -1,9 +1,11 @@
 """Setup assistant and options."""
 
-from homeassistant.config_entries import SOURCE_USER
+import pytest
+from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
 from homeassistant.data_entry_flow import FlowResultType
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from custom_components.split_power_control.config_flow import find_warnings
 from custom_components.split_power_control.const import DOMAIN
 
 from .helpers import CLIMATE, OUTDOOR, OUTPUT, POWER, ROOM, STAGE, FakeUnit, setup
@@ -72,6 +74,15 @@ async def test_empty_answers_are_shown_as_assumptions(hass, freezer):
     assert len(shown["assumed"].splitlines()) == 4
     assert "0 W" in shown["warnings"] and "-63.5" in shown["warnings"] and "fan stage" in shown["warnings"]
     assert "MELCloud" not in shown["warnings"]  # not loaded
+
+
+@pytest.mark.parametrize("domain", ["melcloud", "melcloud_home", "melcloudhome"])
+async def test_active_melcloud_is_pointed_out(hass, freezer, domain):
+    FakeUnit(hass, freezer).write()
+    other = MockConfigEntry(domain=domain, state=ConfigEntryState.LOADED)
+    other.add_to_hass(hass)
+    assert "melcloud" in find_warnings(hass, CLIMATE, SOURCES)
+    other.mock_state(hass, ConfigEntryState.NOT_LOADED)  # nothing to unload at the end of the test
 
 
 async def test_fan_modes_have_to_differ(hass, freezer):

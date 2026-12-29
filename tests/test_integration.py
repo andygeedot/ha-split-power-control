@@ -193,6 +193,22 @@ async def test_state_survives_a_reload(hass, unit):
     assert hass.states.get(STATUS).state == "no_climate"
 
 
+@pytest.mark.parametrize(("minutes_down", "blocked"), [(0, True), (3, False)])
+async def test_start_during_a_restart_is_no_failed_stop(hass, unit, minutes_down, blocked):
+    """The unit started by itself while Home Assistant was down. Later stops must still be possible."""
+    unit.outdoor, unit.power, unit.stage, unit.room = 12.0, 12.0, 1, 21.6
+    entry = await setup(hass, unit)
+    coordinator = entry.runtime_data
+    await turn(hass, True)
+    coordinator.state |= {"mode": "stopped", "mode_ts": coordinator.state["ts"] - 3600}
+    await unit.minutes(2)
+    assert coordinator.state["mode"] == "stopped"
+    unit.power = 65.0
+    unit.freezer.tick(60 * minutes_down)
+    await unit.minutes(2)
+    assert (coordinator.state["no_stop_ts"] > 0) is blocked
+
+
 async def test_options_work_without_reload(hass, unit):
     entry = await setup(hass, unit)
     coordinator = entry.runtime_data

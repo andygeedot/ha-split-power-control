@@ -137,7 +137,7 @@ def find_warnings(hass: HomeAssistant, climate: str, data: dict[str, Any]) -> li
         found.append("bad_stage")
     if not _fan_modes(hass, climate):
         found.append("no_fan")
-    for domain in ("melcloud", "melcloud_home"):
+    for domain in ("melcloud", "melcloud_home", "melcloudhome"):
         if any(e.state is ConfigEntryState.LOADED for e in hass.config_entries.async_entries(domain)):
             found.append("melcloud")
             break

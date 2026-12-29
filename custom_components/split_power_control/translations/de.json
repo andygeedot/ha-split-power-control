@@ -48,7 +48,13 @@
       },
       "check": {
         "title": "Prüfung",
-        "description": "**Sensoren**\n{warnings}\n\n**Angenommen, weil leer gelassen**\n{assumed}\n\n**Startwerte (geschätzt)**\n- Kleinste Dauerleistung der Klima: {floor} W\n- Nötig bei 4 °C außen: {at_4} W\n- Nötig bei −5 °C außen: {at_minus_5} W\n{note}\n\nAlle Angaben meinen den Stromverbrauch der Klima. Die Wärme im Raum ist ein Mehrfaches davon.\n\nAlles lässt sich später in den Optionen ändern."
+        "description": "**Sensoren**\n{warnings}\n\n**Angenommen, weil leer gelassen**\n{assumed}\n\n**Startwerte (geschätzt)**\n- Kleinste Dauerleistung der Klima: {floor} W\n- Nötig bei 4 °C außen: {at_4} W\n- Nötig bei −5 °C außen: {at_minus_5} W\n{note}\n\nAlle Angaben meinen den Stromverbrauch der Klima. Die Wärme im Raum ist ein Mehrfaches davon.\n\nAlles lässt sich später in den Optionen ändern.",
+        "menu_options": {
+          "finish": "Passt so, fertigstellen",
+          "house": "Zurück: Angaben zum Zuhause ändern",
+          "sources": "Zurück: Sensoren ändern",
+          "user": "Zurück: andere Klima wählen"
+        }
       }
     },
     "error": {

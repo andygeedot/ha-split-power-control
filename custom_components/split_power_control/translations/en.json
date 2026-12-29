@@ -48,7 +48,13 @@
       },
       "check": {
         "title": "Check",
-        "description": "**Sensors**\n{warnings}\n\n**Assumed, because left empty**\n{assumed}\n\n**Start values (estimated)**\n- Lowest steady power of the unit: {floor} W\n- Needed at 4 °C outside: {at_4} W\n- Needed at −5 °C outside: {at_minus_5} W\n{note}\n\nAll figures are electricity used by the unit. The heat in the room is several times that.\n\nYou can change everything later in the options."
+        "description": "**Sensors**\n{warnings}\n\n**Assumed, because left empty**\n{assumed}\n\n**Start values (estimated)**\n- Lowest steady power of the unit: {floor} W\n- Needed at 4 °C outside: {at_4} W\n- Needed at −5 °C outside: {at_minus_5} W\n{note}\n\nAll figures are electricity used by the unit. The heat in the room is several times that.\n\nYou can change everything later in the options.",
+        "menu_options": {
+          "finish": "Looks good, finish",
+          "house": "Back: change the answers about your home",
+          "sources": "Back: change the sensors",
+          "user": "Back: choose another unit"
+        }
       }
     },
     "error": {

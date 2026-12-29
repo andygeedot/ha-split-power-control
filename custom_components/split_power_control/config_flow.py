@@ -177,12 +177,16 @@ class SplitPowerConfigFlow(ConfigFlow, domain=c.DOMAIN):
         if entry and entry.platform in MELCLOUD:
             errors[c.CONF_CLIMATE] = "melcloud_climate"
         elif user_input is not None:
+            if user_input[c.CONF_CLIMATE] != self.climate:
+                self.options = {}  # the sensors belonged to the other unit
             self.climate = user_input[c.CONF_CLIMATE]
             await self.async_set_unique_id(entry.id if entry else self.climate)
             self._abort_if_unique_id_configured()
             self._async_abort_entries_match({c.CONF_CLIMATE: self.climate})
             return await self.async_step_sources()
         schema = vol.Schema({vol.Required(c.CONF_CLIMATE): _entity(domain="climate")})
+        if self.climate:
+            schema = self.add_suggested_values_to_schema(schema, {c.CONF_CLIMATE: self.climate})
         return self.async_show_form(step_id="user", data_schema=schema, errors=errors)
 
     async def async_step_sources(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
@@ -191,42 +195,43 @@ class SplitPowerConfigFlow(ConfigFlow, domain=c.DOMAIN):
         if user_input is not None:
             errors = _check_sources(user_input)
             if not errors:
-                self.options.update(user_input)
+                self._keep(user_input, OPTIONAL_SOURCES)
                 return await self.async_step_house()
         found = suggest(self.hass, self.climate)
-        suggested = user_input or {
-            key: found[name]
-            for key, name in ((c.CONF_POWER, "power"), (c.CONF_OUTDOOR, "outdoor"), (c.CONF_STAGE, "stage"))
-            if name in found
-        }
+        suggested = (
+            user_input
+            or self.options
+            or {
+                key: found[name]
+                for key, name in ((c.CONF_POWER, "power"), (c.CONF_OUTDOOR, "outdoor"), (c.CONF_STAGE, "stage"))
+                if name in found
+            }
+        )
         schema = self.add_suggested_values_to_schema(_sources_schema(self.hass, self.climate), suggested)
         return self.async_show_form(step_id="sources", data_schema=schema, errors=errors)
 
     async def async_step_house(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """A few questions about unit and house. Everything may be left empty."""
         if user_input is not None:
-            self.options.update(user_input)
+            self._keep(user_input, HOUSE)
             self.options[c.CONF_PROFILE] = _from_house(user_input)
             self.options[c.CONF_SOURCE_UNIT] = self.options[c.CONF_SOURCE_CURVE] = c.ASSUMED
             return await self.async_step_check()
-        return self.async_show_form(step_id="house", data_schema=HOUSE_SCHEMA)
+        schema = self.add_suggested_values_to_schema(HOUSE_SCHEMA, self.options)
+        return self.async_show_form(step_id="house", data_schema=schema)
+
+    def _keep(self, answers: dict[str, Any], may_be_empty: list[str]) -> None:
+        """Remember the answers. A field that was emptied on the second pass must not keep its old value."""
+        self.options = {k: v for k, v in self.options.items() if k not in may_be_empty} | answers
 
     async def async_step_check(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Show what was found and what is only assumed."""
-        if user_input is not None:
-            state = self.hass.states.get(self.climate)
-            return self.async_create_entry(
-                title=state.name if state else self.climate,
-                data={c.CONF_CLIMATE: self.climate},
-                options=self.options,
-                description="connect",
-            )
+        """Show what was found and what is only assumed. From here every step can be opened again."""
         profile = self.options[c.CONF_PROFILE]
         assumed = [f"assumed_{key}" for key in unanswered(self.options, HOUSE)]
         note = "small_need" if profile["curve_at_4"] < profile["floor_quiet"] else "corrects_itself"
-        return self.async_show_form(
+        return self.async_show_menu(
             step_id="check",
-            data_schema=vol.Schema({}),
+            menu_options=["finish", "house", "sources", "user"],
             description_placeholders={
                 "warnings": await _texts(self.hass, find_warnings(self.hass, self.climate, self.options) or ["all_good"]),
                 "assumed": await _texts(self.hass, assumed or ["nothing_assumed"]),
@@ -235,6 +240,15 @@ class SplitPowerConfigFlow(ConfigFlow, domain=c.DOMAIN):
                 "at_4": f"{profile['curve_at_4']:.0f}",
                 "at_minus_5": f"{Profile.from_dict(profile).demand(-5):.0f}",
             },
+        )
+
+    async def async_step_finish(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        state = self.hass.states.get(self.climate)
+        return self.async_create_entry(
+            title=state.name if state else self.climate,
+            data={c.CONF_CLIMATE: self.climate},
+            options=self.options,
+            description="connect",
         )
 
 

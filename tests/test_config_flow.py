@@ -51,7 +51,7 @@ async def test_whole_setup(hass, freezer):
     assert shown["floor"] == "216"  # quietest stage, twice the reference unit
     assert "rough estimates" in shown["note"]
 
-    result = await configure(result["flow_id"], {})
+    result = await configure(result["flow_id"], {"next_step_id": "finish"})
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     options = result["result"].options
@@ -62,6 +62,37 @@ async def test_whole_setup(hass, freezer):
 
     # the same unit cannot be set up twice
     assert (await begin(hass))["reason"] == "already_configured"
+
+
+async def test_going_back_keeps_the_answers(hass, freezer):
+    FakeUnit(hass, freezer).write()
+    result = await begin(hass)
+    flow = result["flow_id"]
+    configure = hass.config_entries.flow.async_configure
+    await configure(flow, {**SOURCES, "room_2_entity": OUTDOOR})
+    await configure(flow, {"heated_area": 35, "insulation": "good"})
+
+    result = await configure(flow, {"next_step_id": "house"})
+    assert suggested(result)["heated_area"] == 35 and suggested(result)["insulation"] == "good"
+    result = await configure(flow, {"heated_area": 80})  # insulation emptied
+    assert result["description_placeholders"]["at_4"] == "185"
+
+    result = await configure(flow, {"next_step_id": "sources"})
+    assert suggested(result)["room_2_entity"] == OUTDOOR
+    result = await configure(flow, SOURCES)  # second room sensor emptied
+    assert suggested(result)["heated_area"] == 80
+    await configure(flow, {"heated_area": 80})
+
+    result = await configure(flow, {"next_step_id": "user"})
+    assert suggested(result)["climate_entity"] == CLIMATE
+    result = await configure(flow, {"climate_entity": CLIMATE})
+    assert suggested(result)["power_entity"] == POWER
+    await configure(flow, SOURCES)
+    await configure(flow, {"heated_area": 80})
+    result = await configure(flow, {"next_step_id": "finish"})
+    options = result["result"].options
+    assert options["heated_area"] == 80
+    assert "insulation" not in options and "room_2_entity" not in options
 
 
 async def test_small_need_is_explained(hass, freezer):

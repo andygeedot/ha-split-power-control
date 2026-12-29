@@ -1,0 +1,323 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Choose the air conditioner",
+        "description": "Beta: developed and tested on a single Mitsubishi MSZ-LN25. Heating only, one indoor unit per outdoor unit.",
+        "data": {
+          "climate_entity": "Air conditioner"
+        }
+      },
+      "sources": {
+        "title": "Sensors",
+        "description": "Entities found on the unit's own device are filled in already.",
+        "data": {
+          "power_entity": "Electrical power of the unit",
+          "room_entity": "Room temperature",
+          "outdoor_entity": "Outdoor temperature",
+          "stage_entity": "Running fan stage (optional)",
+          "room_2_entity": "Second room temperature (optional)",
+          "room_2_share": "Share of the second sensor",
+          "night_entity": "Is on at night (optional)",
+          "fan_quiet": "Fan mode for little heat",
+          "fan_strong": "Fan mode for more heat"
+        },
+        "data_description": {
+          "power_entity": "Built-in measurement or a smart plug for the outdoor unit only. It has to update at least once per minute.",
+          "room_entity": "A sensor in the room, away from the air stream. Not the unit's own sensor.",
+          "stage_entity": "The stage that is really running, not the selected one: \"Power mode\" in the Mitsubishi integration, \"stage_sensor\" in ESPHome. Estimated from the power if empty.",
+          "night_entity": "While it is on, the louder fan mode is used a little earlier. Without it the daytime limits always apply.",
+          "fan_quiet": "Tested with \"auto\": only there did the test unit get down to its lowest power.",
+          "fan_strong": "Tested with \"medium\"."
+        }
+      },
+      "house": {
+        "title": "Your home",
+        "description": "Every home is different. These answers give better start values. Leave anything empty that you do not know, then a cautious assumption is used. The measurement run and your own history replace the assumptions later.",
+        "data": {
+          "capacity_kw": "Nominal heating capacity of the unit",
+          "heated_area": "Area heated by this unit",
+          "insulation": "Insulation of the building",
+          "other_heating": "Is there other heating at the same time?"
+        },
+        "data_description": {
+          "capacity_kw": "On the type plate or in the data sheet, e.g. 3.2 kW. Heat output, not electrical power.",
+          "heated_area": "Include neighbouring rooms if their doors are usually open."
+        }
+      },
+      "check": {
+        "title": "Check",
+        "description": "**Sensors**\n{warnings}\n\n**Assumed, because left empty**\n{assumed}\n\n**Start values (estimated)**\n- Lowest power: {floor} W\n- Power needed at 4 °C: {at_4} W\n- Power needed at -5 °C: {at_minus_5} W\n\nYou can change everything later in the options."
+      }
+    },
+    "error": {
+      "same_fan": "The two fan modes have to be different.",
+      "same_room": "This is the same sensor as the first one."
+    },
+    "abort": {
+      "already_configured": "This air conditioner is already set up."
+    },
+    "create_entry": {
+      "connect": "One step is left: enter the sensor \"Reported temperature\" of this integration as the external temperature of your unit.\n\n- Mitsubishi integration: enable experimental features, choose it as \"External Temperature Sensor\" and set \"Temperature Source\" to \"Remote\".\n- ESPHome CN105: use it as remote temperature source.\n\nThe switch \"Control\" is off. Until you turn it on, the integration only calculates and passes on the real room temperature."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Settings",
+        "menu_options": {
+          "sources": "Sensors and fan modes",
+          "behaviour": "Behaviour",
+          "house": "Estimate start values again",
+          "values": "Measured values and heating curve"
+        }
+      },
+      "sources": {
+        "title": "Sensors and fan modes",
+        "description": "Changes take effect within a minute.",
+        "data": {
+          "power_entity": "Electrical power of the unit",
+          "room_entity": "Room temperature",
+          "outdoor_entity": "Outdoor temperature",
+          "stage_entity": "Running fan stage (optional)",
+          "room_2_entity": "Second room temperature (optional)",
+          "room_2_share": "Share of the second sensor",
+          "night_entity": "Is on at night (optional)",
+          "fan_quiet": "Fan mode for little heat",
+          "fan_strong": "Fan mode for more heat"
+        },
+        "data_description": {
+          "power_entity": "Built-in measurement or a smart plug for the outdoor unit only. It has to update at least once per minute.",
+          "room_entity": "A sensor in the room, away from the air stream. Not the unit's own sensor.",
+          "stage_entity": "The stage that is really running, not the selected one: \"Power mode\" in the Mitsubishi integration, \"stage_sensor\" in ESPHome. Estimated from the power if empty.",
+          "night_entity": "While it is on, the louder fan mode is used a little earlier. Without it the daytime limits always apply.",
+          "fan_quiet": "Tested with \"auto\": only there did the test unit get down to its lowest power.",
+          "fan_strong": "Tested with \"medium\"."
+        }
+      },
+      "behaviour": {
+        "title": "Behaviour",
+        "description": "Changes take effect within a minute.",
+        "data": {
+          "switch_fan": "Let the controller switch the fan",
+          "allow_stop": "May switch the unit off when it is too warm",
+          "stop_above": "Only above this outdoor temperature"
+        },
+        "data_description": {
+          "switch_fan": "Without this the unit cannot get down to its lowest power on mild days.",
+          "allow_stop": "Throttling always comes first. Without stops the room can keep getting warmer on mild or sunny days.",
+          "stop_above": "Below it the unit is only stopped when the room is 1 K too warm."
+        }
+      },
+      "house": {
+        "title": "Your home",
+        "description": "Every home is different. These answers give better start values. Leave anything empty that you do not know, then a cautious assumption is used. The measurement run and your own history replace the assumptions later.\n\nThis replaces the heating curve. Measured values of the unit are kept.",
+        "data": {
+          "capacity_kw": "Nominal heating capacity of the unit",
+          "heated_area": "Area heated by this unit",
+          "insulation": "Insulation of the building",
+          "other_heating": "Is there other heating at the same time?"
+        },
+        "data_description": {
+          "capacity_kw": "On the type plate or in the data sheet, e.g. 3.2 kW. Heat output, not electrical power.",
+          "heated_area": "Include neighbouring rooms if their doors are usually open."
+        }
+      },
+      "values": {
+        "title": "Measured values and heating curve",
+        "description": "Normally the measurement run and the history fill these in.",
+        "data": {
+          "floor_quiet": "Lowest power, quiet fan, stage 1",
+          "floor_quiet_2": "Lowest power, quiet fan, stage 2",
+          "floor_strong": "Lowest power, strong fan",
+          "slope": "Change of power per K reported",
+          "curve_at_4": "Power needed at 4 °C outside",
+          "curve_mild": "More power per degree, above 3 °C",
+          "curve_cold": "More power per degree, below 3 °C",
+          "gain": "Control strength (1 = normal)",
+          "quiet_extra": "Extra power on the quiet fan (0.3 = 30 %)"
+        }
+      }
+    },
+    "error": {
+      "same_fan": "The two fan modes have to be different.",
+      "same_room": "This is the same sensor as the first one.",
+      "floor_order": "The lowest power on the quiet fan must not be above the other lowest powers."
+    }
+  },
+  "selector": {
+    "insulation": {
+      "options": {
+        "good": "Good (new or renovated)",
+        "average": "Average",
+        "poor": "Poor (old, not renovated)"
+      }
+    },
+    "other_heating": {
+      "options": {
+        "none": "No, only this unit",
+        "some": "Yes, a little",
+        "most": "Yes, it delivers most of the heat"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "active": {
+        "name": "Controller active"
+      },
+      "problem": {
+        "name": "Problem"
+      }
+    },
+    "button": {
+      "start_calibration": {
+        "name": "Start measurement run"
+      },
+      "abort_calibration": {
+        "name": "Abort measurement run"
+      },
+      "learn_curve": {
+        "name": "Heating curve from history"
+      }
+    },
+    "number": {
+      "gain": {
+        "name": "Control strength"
+      },
+      "curve_at_4": {
+        "name": "Power needed at 4 °C"
+      }
+    },
+    "sensor": {
+      "reported_temperature": {
+        "name": "Reported temperature"
+      },
+      "room_temperature": {
+        "name": "Room temperature"
+      },
+      "target_power": {
+        "name": "Target power"
+      },
+      "demand": {
+        "name": "Demand from outdoor temperature"
+      },
+      "mode": {
+        "name": "Operating mode",
+        "state": {
+          "stopped": "Stopped",
+          "quiet": "Quiet fan",
+          "strong": "Strong fan"
+        }
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "regulating": "Regulating",
+          "monitoring": "Only calculating",
+          "calibrating": "Measurement run",
+          "no_climate": "Air conditioner not available",
+          "not_heating": "Not in heating mode",
+          "no_room": "No room temperature",
+          "no_power": "No power reading",
+          "power_zero": "Power always 0 W",
+          "no_outdoor": "No outdoor temperature"
+        }
+      },
+      "calibration": {
+        "name": "Measurement run",
+        "state": {
+          "idle": "Not run yet",
+          "strong_floor": "Lowest power, strong fan",
+          "rise": "Measuring the rise",
+          "hold": "Measuring the fall",
+          "cool_down": "Waiting for low power",
+          "quiet_floor": "Lowest power, quiet fan",
+          "done": "Done",
+          "failed": "Failed"
+        }
+      }
+    },
+    "switch": {
+      "control": {
+        "name": "Control"
+      }
+    }
+  },
+  "issues": {
+    "not_accepted": {
+      "title": "{name} does not follow the reported temperature",
+      "description": "The unit has been showing a different room temperature for at least 15 minutes. Check that the sensor \"Reported temperature\" is set as its external temperature and that the source is \"Remote\". If that is correct, the Wi-Fi adapter may have hung. This often passes by itself, otherwise restart it."
+    },
+    "power_zero": {
+      "title": "{name}: the power sensor shows 0 W",
+      "description": "The unit is heating but no power is measured, so it cannot be regulated. Some units never report their power. Use a smart plug or another meter for the outdoor unit."
+    },
+    "source_missing": {
+      "title": "{name}: an entity is missing",
+      "description": "{entity} no longer exists. It may have been renamed. Choose the right one in the options of Split Power Control. If it is the air conditioner itself, remove the entry and set it up again."
+    }
+  },
+  "exceptions": {
+    "all_good": {
+      "message": "No problems found."
+    },
+    "no_target": {
+      "message": "The climate entity has no target temperature."
+    },
+    "not_heating": {
+      "message": "The unit is not in heating mode right now. Only \"heat\" is supported."
+    },
+    "no_power": {
+      "message": "The power sensor has no usable value (W or kW)."
+    },
+    "power_zero": {
+      "message": "The unit is heating but the power sensor shows 0 W. Some units never report their power, then you need a smart plug."
+    },
+    "no_room": {
+      "message": "The room sensor has no plausible value."
+    },
+    "no_outdoor": {
+      "message": "The outdoor temperature is missing or implausible. Units often report -63.5 °C while they are off."
+    },
+    "no_stage": {
+      "message": "No sensor for the running fan stage. It is estimated from the power, which makes defrosting harder to detect."
+    },
+    "bad_stage": {
+      "message": "The sensor for the fan stage shows neither a number nor a known stage."
+    },
+    "no_fan": {
+      "message": "The climate entity offers no fan modes. Without them mild days are not regulated properly."
+    },
+    "melcloud": {
+      "message": "MELCloud is active too. In our test its polling briefly replaced the reported temperature. Better disable it."
+    },
+    "nothing_assumed": {
+      "message": "Nothing, you answered all questions."
+    },
+    "assumed_capacity_kw": {
+      "message": "Unit with 3.2 kW nominal heating capacity"
+    },
+    "assumed_heated_area": {
+      "message": "80 m² heated area"
+    },
+    "assumed_insulation": {
+      "message": "Average insulation"
+    },
+    "assumed_other_heating": {
+      "message": "No other heating"
+    },
+    "calibration_not_ready": {
+      "message": "The measurement run needs a unit that is heating and current values from all sensors. See the status sensor."
+    },
+    "calibration_needs_fan": {
+      "message": "The measurement run has to change the fan. Allow this in the options first."
+    },
+    "calibration_conditions": {
+      "message": "Start the measurement run when the room is within 0.7 K of the target and it is between -3 and 14 °C outside."
+    },
+    "no_history": {
+      "message": "Not enough history yet. At least 72 hours with outdoor temperatures that differ by 5 K or more are needed."
+    }
+  }
+}

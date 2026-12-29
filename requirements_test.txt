@@ -1,0 +1,5 @@
+pytest-homeassistant-custom-component==0.13.375
+# Has to match Home Assistant's package_constraints.txt, otherwise the test package does not start.
+habluetooth==7.1.2
+pytest-xdist
+ruff

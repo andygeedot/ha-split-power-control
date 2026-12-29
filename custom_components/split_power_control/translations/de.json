@@ -1,0 +1,323 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Klima auswählen",
+        "description": "Beta: entwickelt und getestet an einer einzigen Mitsubishi MSZ-LN25. Nur Heizen, ein Innengerät je Außengerät.",
+        "data": {
+          "climate_entity": "Klima"
+        }
+      },
+      "sources": {
+        "title": "Sensoren",
+        "description": "Was am Gerät der Klima gefunden wurde, ist schon eingetragen.",
+        "data": {
+          "power_entity": "Elektrische Leistung der Klima",
+          "room_entity": "Raumtemperatur",
+          "outdoor_entity": "Außentemperatur",
+          "stage_entity": "Laufende Lüfterstufe (optional)",
+          "room_2_entity": "Zweite Raumtemperatur (optional)",
+          "room_2_share": "Anteil des zweiten Fühlers",
+          "night_entity": "Nachts eingeschaltet (optional)",
+          "fan_quiet": "Lüfterstufe für wenig Wärme",
+          "fan_strong": "Lüfterstufe für mehr Wärme"
+        },
+        "data_description": {
+          "power_entity": "Interne Messung oder eine Steckdose nur für das Außengerät. Sie muss sich mindestens jede Minute aktualisieren.",
+          "room_entity": "Ein Fühler im Raum, nicht im Luftstrom. Nicht der Fühler der Klima selbst.",
+          "stage_entity": "Die wirklich laufende Stufe, nicht die eingestellte: „Power mode“ in der Mitsubishi-Integration, „stage_sensor“ in ESPHome. Ohne Angabe wird sie aus der Leistung geschätzt.",
+          "night_entity": "Solange sie an ist, wird die lautere Lüfterstufe etwas früher benutzt. Ohne Angabe gelten immer die Grenzen für den Tag.",
+          "fan_quiet": "Getestet mit „auto“: Nur dort kam das Testgerät auf seine niedrigste Leistung.",
+          "fan_strong": "Getestet mit „medium“."
+        }
+      },
+      "house": {
+        "title": "Dein Zuhause",
+        "description": "Jedes Haus ist anders. Mit diesen Angaben passen die Startwerte besser. Was du nicht weißt, lässt du leer, dann gilt eine vorsichtige Annahme. Messlauf und eigener Verlauf ersetzen die Annahmen später.",
+        "data": {
+          "capacity_kw": "Nennheizleistung der Klima",
+          "heated_area": "Fläche, die diese Klima heizt",
+          "insulation": "Dämmung des Gebäudes",
+          "other_heating": "Heizt gleichzeitig noch etwas anderes?"
+        },
+        "data_description": {
+          "capacity_kw": "Steht auf dem Typenschild oder im Datenblatt, z. B. 3,2 kW. Gemeint ist die Wärmeleistung, nicht der Stromverbrauch.",
+          "heated_area": "Nachbarräume mitzählen, wenn die Türen meist offen stehen."
+        }
+      },
+      "check": {
+        "title": "Prüfung",
+        "description": "**Sensoren**\n{warnings}\n\n**Angenommen, weil leer gelassen**\n{assumed}\n\n**Startwerte (geschätzt)**\n- Mindestleistung: {floor} W\n- Leistungsbedarf bei 4 °C: {at_4} W\n- Leistungsbedarf bei −5 °C: {at_minus_5} W\n\nAlles lässt sich später in den Optionen ändern."
+      }
+    },
+    "error": {
+      "same_fan": "Die beiden Lüfterstufen müssen verschieden sein.",
+      "same_room": "Das ist derselbe Fühler wie der erste."
+    },
+    "abort": {
+      "already_configured": "Diese Klima ist schon eingerichtet."
+    },
+    "create_entry": {
+      "connect": "Ein Schritt fehlt noch: Trage den Sensor „Gemeldete Temperatur“ dieser Integration als externe Temperatur deiner Klima ein.\n\n- Mitsubishi-Integration: experimentelle Funktionen einschalten, ihn als „External Temperature Sensor“ wählen und „Temperature Source“ auf „Remote“ stellen.\n- ESPHome CN105: als Quelle für die Remote-Temperatur eintragen.\n\nDer Schalter „Regelung“ ist aus. Bis du ihn einschaltest, rechnet die Integration nur mit und gibt die echte Raumtemperatur weiter."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Einstellungen",
+        "menu_options": {
+          "sources": "Sensoren und Lüfterstufen",
+          "behaviour": "Verhalten",
+          "house": "Startwerte neu schätzen",
+          "values": "Messwerte und Heizkurve"
+        }
+      },
+      "sources": {
+        "title": "Sensoren und Lüfterstufen",
+        "description": "Änderungen wirken innerhalb einer Minute.",
+        "data": {
+          "power_entity": "Elektrische Leistung der Klima",
+          "room_entity": "Raumtemperatur",
+          "outdoor_entity": "Außentemperatur",
+          "stage_entity": "Laufende Lüfterstufe (optional)",
+          "room_2_entity": "Zweite Raumtemperatur (optional)",
+          "room_2_share": "Anteil des zweiten Fühlers",
+          "night_entity": "Nachts eingeschaltet (optional)",
+          "fan_quiet": "Lüfterstufe für wenig Wärme",
+          "fan_strong": "Lüfterstufe für mehr Wärme"
+        },
+        "data_description": {
+          "power_entity": "Interne Messung oder eine Steckdose nur für das Außengerät. Sie muss sich mindestens jede Minute aktualisieren.",
+          "room_entity": "Ein Fühler im Raum, nicht im Luftstrom. Nicht der Fühler der Klima selbst.",
+          "stage_entity": "Die wirklich laufende Stufe, nicht die eingestellte: „Power mode“ in der Mitsubishi-Integration, „stage_sensor“ in ESPHome. Ohne Angabe wird sie aus der Leistung geschätzt.",
+          "night_entity": "Solange sie an ist, wird die lautere Lüfterstufe etwas früher benutzt. Ohne Angabe gelten immer die Grenzen für den Tag.",
+          "fan_quiet": "Getestet mit „auto“: Nur dort kam das Testgerät auf seine niedrigste Leistung.",
+          "fan_strong": "Getestet mit „medium“."
+        }
+      },
+      "behaviour": {
+        "title": "Verhalten",
+        "description": "Änderungen wirken innerhalb einer Minute.",
+        "data": {
+          "switch_fan": "Lüfter mitregeln",
+          "allow_stop": "Darf bei zu warmem Raum ganz abschalten",
+          "stop_above": "Nur über dieser Außentemperatur"
+        },
+        "data_description": {
+          "switch_fan": "Ohne das kommt die Klima an milden Tagen nicht auf ihre niedrigste Leistung.",
+          "allow_stop": "Zuerst wird immer gedrosselt. Ohne Abschalten kann der Raum an milden oder sonnigen Tagen immer wärmer werden.",
+          "stop_above": "Darunter wird nur abgeschaltet, wenn der Raum 1 K zu warm ist."
+        }
+      },
+      "house": {
+        "title": "Dein Zuhause",
+        "description": "Jedes Haus ist anders. Mit diesen Angaben passen die Startwerte besser. Was du nicht weißt, lässt du leer, dann gilt eine vorsichtige Annahme. Messlauf und eigener Verlauf ersetzen die Annahmen später.\n\nDie Heizkurve wird dabei ersetzt. Gemessene Werte der Klima bleiben erhalten.",
+        "data": {
+          "capacity_kw": "Nennheizleistung der Klima",
+          "heated_area": "Fläche, die diese Klima heizt",
+          "insulation": "Dämmung des Gebäudes",
+          "other_heating": "Heizt gleichzeitig noch etwas anderes?"
+        },
+        "data_description": {
+          "capacity_kw": "Steht auf dem Typenschild oder im Datenblatt, z. B. 3,2 kW. Gemeint ist die Wärmeleistung, nicht der Stromverbrauch.",
+          "heated_area": "Nachbarräume mitzählen, wenn die Türen meist offen stehen."
+        }
+      },
+      "values": {
+        "title": "Messwerte und Heizkurve",
+        "description": "Normalerweise füllen Messlauf und Verlauf diese Werte.",
+        "data": {
+          "floor_quiet": "Mindestleistung, leiser Lüfter, Stufe 1",
+          "floor_quiet_2": "Mindestleistung, leiser Lüfter, Stufe 2",
+          "floor_strong": "Mindestleistung, starker Lüfter",
+          "slope": "Leistungsänderung je K Meldung",
+          "curve_at_4": "Leistungsbedarf bei 4 °C außen",
+          "curve_mild": "Mehrleistung je Grad, über 3 °C",
+          "curve_cold": "Mehrleistung je Grad, unter 3 °C",
+          "gain": "Regelstärke (1 = normal)",
+          "quiet_extra": "Mehrbedarf bei leisem Lüfter (0,3 = 30 %)"
+        }
+      }
+    },
+    "error": {
+      "same_fan": "Die beiden Lüfterstufen müssen verschieden sein.",
+      "same_room": "Das ist derselbe Fühler wie der erste.",
+      "floor_order": "Die Mindestleistung bei leisem Lüfter darf nicht über den anderen Mindestleistungen liegen."
+    }
+  },
+  "selector": {
+    "insulation": {
+      "options": {
+        "good": "Gut (Neubau oder saniert)",
+        "average": "Mittel",
+        "poor": "Schlecht (alt, unsaniert)"
+      }
+    },
+    "other_heating": {
+      "options": {
+        "none": "Nein, nur diese Klima",
+        "some": "Ja, ein wenig",
+        "most": "Ja, sie liefert die meiste Wärme"
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "active": {
+        "name": "Regelung aktiv"
+      },
+      "problem": {
+        "name": "Problem"
+      }
+    },
+    "button": {
+      "start_calibration": {
+        "name": "Messlauf starten"
+      },
+      "abort_calibration": {
+        "name": "Messlauf abbrechen"
+      },
+      "learn_curve": {
+        "name": "Heizkurve aus Verlauf"
+      }
+    },
+    "number": {
+      "gain": {
+        "name": "Regelstärke"
+      },
+      "curve_at_4": {
+        "name": "Leistungsbedarf bei 4 °C"
+      }
+    },
+    "sensor": {
+      "reported_temperature": {
+        "name": "Gemeldete Temperatur"
+      },
+      "room_temperature": {
+        "name": "Raumtemperatur"
+      },
+      "target_power": {
+        "name": "Zielleistung"
+      },
+      "demand": {
+        "name": "Bedarf nach Außentemperatur"
+      },
+      "mode": {
+        "name": "Betriebsart",
+        "state": {
+          "stopped": "Aus",
+          "quiet": "Leiser Lüfter",
+          "strong": "Starker Lüfter"
+        }
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "regulating": "Regelt",
+          "monitoring": "Rechnet nur mit",
+          "calibrating": "Messlauf",
+          "no_climate": "Klima nicht erreichbar",
+          "not_heating": "Kein Heizbetrieb",
+          "no_room": "Keine Raumtemperatur",
+          "no_power": "Keine Leistungsmessung",
+          "power_zero": "Leistung immer 0 W",
+          "no_outdoor": "Keine Außentemperatur"
+        }
+      },
+      "calibration": {
+        "name": "Messlauf",
+        "state": {
+          "idle": "Noch nicht gelaufen",
+          "strong_floor": "Mindestleistung, starker Lüfter",
+          "rise": "Misst den Anstieg",
+          "hold": "Misst den Abfall",
+          "cool_down": "Wartet auf wenig Leistung",
+          "quiet_floor": "Mindestleistung, leiser Lüfter",
+          "done": "Fertig",
+          "failed": "Fehlgeschlagen"
+        }
+      }
+    },
+    "switch": {
+      "control": {
+        "name": "Regelung"
+      }
+    }
+  },
+  "issues": {
+    "not_accepted": {
+      "title": "{name} folgt der gemeldeten Temperatur nicht",
+      "description": "Die Klima zeigt seit mindestens 15 Minuten eine andere Raumtemperatur. Prüfe, ob der Sensor „Gemeldete Temperatur“ als externe Temperatur eingetragen ist und die Quelle auf „Remote“ steht. Stimmt beides, hängt vielleicht der WLAN-Adapter. Das gibt sich oft von selbst, sonst den Adapter neu starten."
+    },
+    "power_zero": {
+      "title": "{name}: Leistungssensor zeigt 0 W",
+      "description": "Die Klima heizt, es wird aber keine Leistung gemessen. So ist keine Regelung möglich. Manche Geräte melden ihre Leistung nie. Nimm eine messende Steckdose oder einen anderen Zähler für das Außengerät."
+    },
+    "source_missing": {
+      "title": "{name}: Eine Entität fehlt",
+      "description": "{entity} gibt es nicht mehr, vielleicht wurde sie umbenannt. Wähle in den Optionen von Split Power Control die richtige aus. Ist es die Klima selbst, lösche den Eintrag und richte ihn neu ein."
+    }
+  },
+  "exceptions": {
+    "all_good": {
+      "message": "Keine Auffälligkeiten gefunden."
+    },
+    "no_target": {
+      "message": "Die Klima-Entität hat keine Solltemperatur."
+    },
+    "not_heating": {
+      "message": "Die Klima ist gerade nicht im Heizbetrieb. Unterstützt wird nur „Heizen“."
+    },
+    "no_power": {
+      "message": "Der Leistungssensor liefert keinen brauchbaren Wert (W oder kW)."
+    },
+    "power_zero": {
+      "message": "Die Klima heizt, der Leistungssensor zeigt aber 0 W. Manche Geräte melden ihre Leistung nie, dann ist eine messende Steckdose nötig."
+    },
+    "no_room": {
+      "message": "Der Raumfühler liefert keinen plausiblen Wert."
+    },
+    "no_outdoor": {
+      "message": "Die Außentemperatur fehlt oder ist unplausibel. Ausgeschaltete Geräte melden oft −63,5 °C."
+    },
+    "no_stage": {
+      "message": "Kein Sensor für die laufende Lüfterstufe. Sie wird aus der Leistung geschätzt, Abtauen ist dann schwerer zu erkennen."
+    },
+    "bad_stage": {
+      "message": "Der Sensor für die Lüfterstufe zeigt weder eine Zahl noch eine bekannte Stufe."
+    },
+    "no_fan": {
+      "message": "Die Klima-Entität bietet keine Lüfterstufen an. Ohne sie klappt die Regelung an milden Tagen nicht."
+    },
+    "melcloud": {
+      "message": "MELCloud ist ebenfalls aktiv. In unserem Test verdrängte die Abfrage kurz die gemeldete Temperatur. Besser deaktivieren."
+    },
+    "nothing_assumed": {
+      "message": "Nichts, du hast alle Fragen beantwortet."
+    },
+    "assumed_capacity_kw": {
+      "message": "Klima mit 3,2 kW Nennheizleistung"
+    },
+    "assumed_heated_area": {
+      "message": "80 m² beheizte Fläche"
+    },
+    "assumed_insulation": {
+      "message": "Mittlere Dämmung"
+    },
+    "assumed_other_heating": {
+      "message": "Keine andere Heizung"
+    },
+    "calibration_not_ready": {
+      "message": "Für den Messlauf muss die Klima heizen und alle Sensoren müssen aktuelle Werte liefern. Siehe Status-Sensor."
+    },
+    "calibration_needs_fan": {
+      "message": "Der Messlauf muss den Lüfter umstellen. Bitte zuerst in den Optionen erlauben."
+    },
+    "calibration_conditions": {
+      "message": "Der Messlauf geht nur, wenn der Raum höchstens 0,7 K vom Soll abweicht und es draußen zwischen −3 und 14 °C hat."
+    },
+    "no_history": {
+      "message": "Noch nicht genug Verlauf. Nötig sind mindestens 72 Stunden mit Außentemperaturen, die sich um 5 K oder mehr unterscheiden."
+    }
+  }
+}

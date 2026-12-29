@@ -1,0 +1,14 @@
+{
+  "domain": "split_power_control",
+  "name": "Split Power Control",
+  "after_dependencies": ["recorder"],
+  "codeowners": ["@andygeedot"],
+  "config_flow": true,
+  "dependencies": ["climate"],
+  "documentation": "https://github.com/andygeedot/ha-split-power-control",
+  "integration_type": "device",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/andygeedot/ha-split-power-control/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

@@ -8,10 +8,45 @@ import random
 
 from custom_components.split_power_control.controller import Profile
 
+# Measured on the MSZ-LN25 (medium fan): reported deviation in K -> W/min and the power where the rise ends.
+# There is little data from -2 K on, those values are estimates.
+RISE = {
+    -0.5: (6.0, 640),
+    -1.0: (8.5, 620),
+    -1.5: (10.5, 960),
+    -2.0: (13.0, 1150),
+    -2.5: (16.0, 1300),
+    -3.0: (20.0, 1450),
+    -4.0: (25.0, 1700),
+}
+FALL = {0.0: -6.0, 0.5: -10.0}
+
+
+def power_rate(seen, power):
+    """W/min for the deviation the unit sees, at the size of the MSZ-LN25."""
+    if seen < 0:
+        up, end = RISE[min(RISE, key=lambda x: abs(x - seen))]
+        if power < end - 8:
+            return up
+        return 0.0 if power < end + 15 else -8.0
+    return FALL.get(seen, -14.0) - (4.0 if power > 450 else 0.0)
+
 
 class Plant:
-    def __init__(self, size=1.0, outdoor=lambda m: 8.0, room=21.0, power=None, seed=0, lag=1, quiet_loss=0.15,
-                 house=1.0, reaction=1.0, gains=lambda m: 0.0, defrosts=()):
+    def __init__(
+        self,
+        size=1.0,
+        outdoor=lambda m: 8.0,
+        room=21.0,
+        power=None,
+        seed=0,
+        lag=1,
+        quiet_loss=0.15,
+        house=1.0,
+        reaction=1.0,
+        gains=lambda m: 0.0,
+        defrosts=(),
+    ):
         self.size, self.outdoor, self.room, self.wall = size, outdoor, room, room
         self.power = power if power is not None else 177.0 * size
         self.base, self.warm, self.fan, self.stage = self.power, self.power, "medium", 3
@@ -50,15 +85,19 @@ class Plant:
         elif self.off:
             self.power, self.base = 13.0, floor
         else:
-            rate = 6.0 * (2 if seen <= -1 else 1) * max(1, -seen) if seen < 0 else (-4.5 if seen < 0.5 else -8.0)
+            rate = power_rate(seen, self.base / s)
             rate *= s * self.reaction
             self.base = min(max(self.base + rate, floor), 2000 * s) if self.base >= floor else min(self.base + 12 * s, floor)
             self.power = max(self.base + self.rng.gauss(0, 2.5 * s), 0)
         heat = 0 if defrost else self.power * (1 if self.fan == "medium" else 1 - self.quiet_loss)
         self.warm += (heat - self.warm) / 8
         t = self.outdoor(m)
-        self.room += (((self.warm - self.need(t)) / s * 0.0088) - (self.room - 21) * 0.05 - (self.room - self.wall) * 1.2
-                      + self.gains(m)) / 60
+        self.room += (
+            ((self.warm - self.need(t)) / s * 0.0088)
+            - (self.room - 21) * 0.05
+            - (self.room - self.wall) * 1.2
+            + self.gains(m)
+        ) / 60
         self.wall += (self.room - self.wall) * 0.12 / 60
         if m % 5 == 0:
             self.reading = round(self.room + self.rng.gauss(0, 0.03), 1)

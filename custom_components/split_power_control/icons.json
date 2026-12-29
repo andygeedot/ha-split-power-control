@@ -1,0 +1,20 @@
+{
+  "entity": {
+    "binary_sensor": { "active": { "default": "mdi:heat-pump" } },
+    "button": {
+      "abort_calibration": { "default": "mdi:stop" },
+      "learn_curve": { "default": "mdi:chart-bell-curve-cumulative" },
+      "start_calibration": { "default": "mdi:ruler" }
+    },
+    "number": {
+      "curve_at_4": { "default": "mdi:home-thermometer" },
+      "gain": { "default": "mdi:tune" }
+    },
+    "sensor": {
+      "calibration": { "default": "mdi:ruler" },
+      "mode": { "default": "mdi:fan" },
+      "status": { "default": "mdi:information-outline" }
+    },
+    "switch": { "control": { "default": "mdi:heat-pump" } }
+  }
+}

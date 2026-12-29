@@ -1,0 +1,117 @@
+"""Setup assistant and options."""
+
+from homeassistant.config_entries import SOURCE_USER
+from homeassistant.data_entry_flow import FlowResultType
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from custom_components.split_power_control.const import DOMAIN
+
+from .helpers import CLIMATE, OUTDOOR, OUTPUT, POWER, ROOM, STAGE, FakeUnit, setup
+
+SOURCES = {
+    "power_entity": POWER,
+    "room_entity": ROOM,
+    "outdoor_entity": OUTDOOR,
+    "stage_entity": STAGE,
+    "fan_quiet": "auto",
+    "fan_strong": "medium",
+}
+
+
+def suggested(result):
+    return {str(k): (k.description or {}).get("suggested_value") for k in result["data_schema"].schema}
+
+
+async def begin(hass):
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    assert result["step_id"] == "user"
+    return await hass.config_entries.flow.async_configure(result["flow_id"], {"climate_entity": CLIMATE})
+
+
+async def test_whole_setup(hass, freezer):
+    unit = FakeUnit(hass, freezer)
+    unit.register()
+    unit.write()
+    result = await begin(hass)
+    assert result["step_id"] == "sources"
+    found = suggested(result)
+    assert (found["power_entity"], found["outdoor_entity"], found["stage_entity"]) == (POWER, OUTDOOR, STAGE)
+
+    configure = hass.config_entries.flow.async_configure
+    result = await configure(result["flow_id"], SOURCES)
+    assert result["step_id"] == "house"
+    result = await configure(result["flow_id"], {"capacity_kw": 6.4, "heated_area": 120, "insulation": "poor"})
+    assert result["step_id"] == "check"
+    shown = result["description_placeholders"]
+    assert shown["warnings"] == "- No problems found."
+    assert shown["assumed"] == "- No other heating"
+    assert shown["floor"] == "330"
+
+    result = await configure(result["flow_id"], {})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    options = result["result"].options
+    assert options["source_unit"] == options["source_curve"] == "assumed"
+    assert options["profile"]["floor_strong"] == 330
+    assert hass.states.get("switch.ac_control").state == "off"
+    assert hass.states.get(OUTPUT) is not None
+
+    # the same unit cannot be set up twice
+    assert (await begin(hass))["reason"] == "already_configured"
+
+
+async def test_empty_answers_are_shown_as_assumptions(hass, freezer):
+    unit = FakeUnit(hass, freezer)
+    unit.power, unit.outdoor, unit.stage = 0.0, -63.5, "?"
+    MockConfigEntry(domain="melcloud").add_to_hass(hass)
+    unit.write()
+    result = await begin(hass)
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], SOURCES)
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
+    shown = result["description_placeholders"]
+    assert len(shown["assumed"].splitlines()) == 4
+    assert "0 W" in shown["warnings"] and "-63.5" in shown["warnings"] and "fan stage" in shown["warnings"]
+    assert "MELCloud" not in shown["warnings"]  # not loaded
+
+
+async def test_fan_modes_have_to_differ(hass, freezer):
+    FakeUnit(hass, freezer).write()
+    result = await begin(hass)
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {**SOURCES, "fan_strong": "auto"})
+    assert result["errors"] == {"fan_strong": "same_fan"}
+
+
+async def option_step(hass, entry, step, data):
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": step})
+    assert result["step_id"] == step
+    result = await hass.config_entries.options.async_configure(result["flow_id"], data)
+    await hass.async_block_till_done()
+    return result
+
+
+async def test_options(hass, freezer):
+    entry = await setup(hass, FakeUnit(hass, freezer), night_entity="input_boolean.night", source_unit="measured")
+    coordinator = entry.runtime_data
+
+    await option_step(hass, entry, "sources", {**SOURCES, "fan_strong": "high"})
+    assert "night_entity" not in entry.options  # an emptied optional field really goes away
+    assert coordinator.profile.fan_strong == "high"
+
+    await option_step(hass, entry, "behaviour", {"switch_fan": True, "allow_stop": False, "stop_above": 7})
+    assert not coordinator._may_stop(5.0, 15.0)
+
+    values = coordinator.profile.as_dict() | {"floor_strong": 200.0}
+    values = {k: v for k, v in values.items() if not k.startswith("fan")}
+    await option_step(hass, entry, "values", values)
+    assert (coordinator.profile.floor_strong, entry.options["source_unit"]) == (200, "manual")
+    assert "source_curve" not in entry.options
+
+    # estimating again keeps the values of the unit and replaces the curve
+    await option_step(hass, entry, "house", {"capacity_kw": 9, "heated_area": 160})
+    assert coordinator.profile.floor_strong == 200
+    assert coordinator.profile.curve_at_4 == 370
+
+    result = await option_step(hass, entry, "values", values | {"floor_quiet": 500})
+    assert result["errors"]
+    assert entry.runtime_data is coordinator  # never reloaded

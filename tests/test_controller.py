@@ -4,7 +4,11 @@ import pytest
 
 from custom_components.split_power_control.calibration import Calibration, fit_heating_curve
 from custom_components.split_power_control.controller import (
-    Inputs, Profile, fan_change_allowed, new_state, step,
+    Inputs,
+    Profile,
+    fan_change_allowed,
+    new_state,
+    step,
 )
 
 from .plant import Plant
@@ -19,9 +23,21 @@ def run(plant, prof=None, hours=30, target=lambda m: 21.0, may_stop=True, day=Tr
         age = age + 1 if stage == last else 0
         last = stage
         state = step(
-            Inputs(ts=1_000_000 + 60 * m, target=target(m), room=plant.reading, power=power, stage=stage, fan=fan,
-                   outdoor=plant.outdoor(m), enabled=True, may_stop=may_stop and plant.outdoor(m) >= 5, day=day),
-            state, prof)
+            Inputs(
+                ts=1_000_000 + 60 * m,
+                target=target(m),
+                room=plant.reading,
+                power=power,
+                stage=stage,
+                fan=fan,
+                outdoor=plant.outdoor(m),
+                enabled=True,
+                may_stop=may_stop and plant.outdoor(m) >= 5,
+                day=day,
+            ),
+            state,
+            prof,
+        )
         offset = state["command"] - target(m)
         if fan_change_allowed(fan, state["fan"], power, stage, age * 60, state["mode"], prof):
             fan, switches = state["fan"], switches + 1
@@ -44,8 +60,15 @@ def test_holds_room(outdoor, lag):
 
 @pytest.mark.parametrize("size", [0.6, 1.0, 2.0])
 def test_other_sizes_with_matching_profile(size):
-    prof = Profile(floor_quiet=108 * size, floor_quiet_2=180 * size, floor_strong=165 * size, slope=19 * size,
-                   curve_at_4=185 * size, curve_mild=11 * size, curve_cold=47 * size)
+    prof = Profile(
+        floor_quiet=108 * size,
+        floor_quiet_2=180 * size,
+        floor_strong=165 * size,
+        slope=19 * size,
+        curve_at_4=185 * size,
+        curve_mild=11 * size,
+        curve_cold=47 * size,
+    )
     rows, _ = run(Plant(size=size, outdoor=lambda m: 1.0), prof)
     assert share(rows) > 0.9
 
@@ -82,8 +105,11 @@ def test_command_stays_in_safe_range():
 
 
 def test_disabled_never_reports_active():
-    state = step(Inputs(ts=1, target=21, room=21, power=150, stage=3, fan="medium", outdoor=5, enabled=False, may_stop=True),
-                 new_state(), Profile())
+    state = step(
+        Inputs(ts=1, target=21, room=21, power=150, stage=3, fan="medium", outdoor=5, enabled=False, may_stop=True),
+        new_state(),
+        Profile(),
+    )
     assert state["active"] is False
 
 

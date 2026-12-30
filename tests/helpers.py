@@ -14,6 +14,7 @@ POWER = "sensor.ac_power"
 OUTDOOR = "sensor.ac_outside_temperature"
 STAGE = "sensor.ac_power_mode"
 ROOM = "sensor.room"
+HALL = "sensor.hall"
 OUTPUT = "sensor.ac_reported_temperature"
 SWITCH = "switch.ac_control"
 STATUS = "sensor.ac_status"
@@ -36,6 +37,8 @@ class FakeUnit:
         self.hass, self.freezer = hass, freezer
         self.values = {"target": 21.0, "current": 21.0, "fan": "medium", "hvac": "heat", "action": "heating"}
         self.power, self.outdoor, self.stage, self.room = 200.0, 6.0, 3, 21.0
+        self.hall: float | None = None
+        self.silent: set[str] = set()  # sensors that do not write anything at the moment
         self.fan_calls: list = []
 
     def register(self) -> None:
@@ -68,7 +71,13 @@ class FakeUnit:
         put(POWER, str(self.power), {"unit_of_measurement": "W", "device_class": "power"})
         put(OUTDOOR, str(self.outdoor), {"unit_of_measurement": "°C", "device_class": "temperature"})
         put(STAGE, str(self.stage))
-        put(ROOM, str(self.room), {"unit_of_measurement": "°C", "device_class": "temperature"})
+        for entity_id, value in ((ROOM, self.room), (HALL, self.hall)):
+            if value is not None and entity_id not in self.silent:
+                put(entity_id, str(value), {"unit_of_measurement": "°C", "device_class": "temperature"})
+
+    def fail(self, entity_id: str) -> None:
+        self.silent.add(entity_id)
+        self.hass.states.async_set(entity_id, "unavailable")
 
     async def minutes(self, count: int = 1, write: bool = True) -> None:
         for _ in range(count):

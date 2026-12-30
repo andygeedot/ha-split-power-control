@@ -119,7 +119,7 @@ class SplitSensor(SplitPowerEntity, SensorEntity):
 
     @property
     def available(self) -> bool:
-        # Without a room temperature the output has to go away, so the unit uses its own sensor.
+        # If the controller has nothing to say, the output has to go away, so the unit uses its own sensor.
         return super().available and (
             self.entity_description.key != "reported_temperature" or self.coordinator.data.reported is not None
         )

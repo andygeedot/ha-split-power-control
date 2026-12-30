@@ -121,6 +121,16 @@ In der Testwohnung wurden volle Pausen als unangenehm empfunden.
 
 **Lösung:** Erst wird gedrosselt. Ganz aus geht die Klima nur, wenn der Raum trotzdem zu warm wird, normalerweise nur über 5 °C außen.
 
+### Problem 12: Ein Raumfühler fällt aus
+
+In der ersten Fassung verschwand die gemeldete Temperatur, sobald der Raumfühler ausfiel. Die Klima nahm dann ihren eigenen Fühler. Der zeigte in einer Nacht rund 3 K mehr als der Raum, und sie hörte für etwa zwölf Minuten auf zu heizen. Der Fühler war dabei gar nicht kaputt: Eingetragen war ein Vorlagen-Sensor, und der meldet gleichbleibende Werte nicht neu.
+
+**Lösung:** Ein Ausfall wird weiter erkannt und gemeldet, die Klima wird aber nicht mehr allein gelassen.
+
+- **Ausgefallen** ist ein Fühler, der 15 Minuten nicht erreichbar ist oder drei Stunden nichts gemeldet hat. Ein hängender Fühler und ein wirklich gleichbleibender Wert sehen von außen gleich aus, deshalb werden beide gleich behandelt.
+- **Es gibt einen zweiten Fühler:** Er übernimmt allein. Die Regelung merkt sich laufend, wie weit die beiden üblicherweise auseinanderliegen, und rechnet das ein. Sonst sähe ein kühlerer Flur wie ein plötzlicher Temperatursturz aus.
+- **Es gibt keine Raumtemperatur mehr:** Heizkurve und gelernter Ausgleich bestimmen die Leistung, der Ausgleich lernt so lange nicht weiter. In der Simulation blieb der Raum so zwölf Stunden lang höchstens 1 K neben dem Soll, auch wenn die Heizkurve 20 % daneben lag und sich das Wetter um 6 K änderte. Sonne und Lüften sind darin nicht enthalten. Nach zwölf Stunden, oder wenn auch die Außentemperatur seit einer Stunde fehlt, benutzt die Klima ihren eigenen Fühler.
+
 ## Woher die Startwerte kommen
 
 Jede Wohnung ist anders. Der Assistent fragt deshalb nach Heizleistung, Fläche, Dämmung und anderen Heizungen und schätzt daraus Mindestleistung, Heizkurve und Regelstärke. Leere Felder zählen als 3,2 kW, 80 m², mittlere Dämmung und keine andere Heizung. Das sind grobe Regeln. Der Messlauf und *Heizkurve aus Verlauf* ersetzen sie durch gemessene Werte. Einzelheiten stehen auf der [englischen Seite](how-it-works.md#where-the-start-values-come-from).

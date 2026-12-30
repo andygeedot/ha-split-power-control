@@ -24,6 +24,7 @@ Stop and explain if one of these fails:
 | Power is above 0 W while heating | history of the power sensor. Always 0 W: the user needs a smart plug or meter |
 | Power updates at least once per minute | history |
 | Room sensor is not the unit's own | ask the user where it is |
+| Room sensor reports unchanged values again | `last_reported` keeps moving. Template sensors do not do this and count as failed after three hours, so use the sensor behind them |
 
 Is another automation already writing a remote temperature, moving the setpoint or switching the fan? It has to be turned off first, with the user's consent. The same applies to a loaded MELCloud integration (`melcloud`, `melcloud_home`, `melcloudhome`): its polling made the test unit drop the remote temperature and stop.
 
@@ -60,6 +61,7 @@ Leave `switch.*_control` off. Entity IDs depend on the language of Home Assistan
 
 - **Measurement run:** button `start_calibration`. Conditions: unit is heating, room within 0.7 K of the target, -3 to 14 °C outside, up to four hours, nobody changes setpoint or fan. It changes the fan even while the control switch is off. The result is in the attributes of the `calibration` sensor.
 - **Heating curve:** button `learn_curve` after at least a week with outdoor temperatures that vary by 5 K or more.
+- **`status` is `outdoor_only`:** no room temperature. The unit heats by the outdoor temperature for up to twelve hours. `failed_room_sensors` of the `problem` sensor names the cause.
 - **Room swings slowly:** lower *Control strength* in steps of 10 to 20 %.
 - **Always slightly too cold or too warm for hours:** adjust *Power needed at 4 °C* or learn the curve.
 

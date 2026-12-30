@@ -40,7 +40,7 @@ Außerdem **schaltet sie den Lüfter** zwischen einer leisen und einer stärkere
 | Gerät | Mitsubishi-Electric-Split-Klima im **Heizbetrieb**, **ein Innengerät je Außengerät**. Multisplit und Kühlen werden nicht unterstützt. |
 | Anbindung | homeassistant-mitsubishi mit Temperaturquelle *Remote* oder ESPHome CN105. MELCloud reicht nicht, darüber lässt sich keine Raumtemperatur vorgeben. |
 | Leistung | Messwert der Klima oder eine messende Steckdose bzw. ein Zähler für das Außengerät, mindestens jede Minute aktuell |
-| Raumtemperatur | Ein Fühler im Raum, nicht im Luftstrom |
+| Raumtemperatur | Ein Fühler im Raum, nicht im Luftstrom. Möglichst der Fühler direkt, kein Vorlagen-Sensor (Template). Ein zweiter Fühler ist möglich und springt ein, wenn der erste ausfällt. |
 | Außentemperatur | Von der Klima oder einem anderen Sensor |
 | Lüfterstufe (empfohlen) | *Power mode* (homeassistant-mitsubishi) oder `stage_sensor` (ESPHome) |
 | Home Assistant | ab 2026.10 |
@@ -92,8 +92,8 @@ Solange der Schalter aus ist, gibt der Sensor die echte Raumtemperatur weiter, g
 | Regelung (Schalter) | Übergibt die Klima an die Regelung. Nach der Einrichtung aus. |
 | Gemeldete Temperatur | Die Temperatur, die deine Klima benutzen soll |
 | Zielleistung, Betriebsart | Was die Regelung gerade will |
-| Status | Regelt, rechnet nur mit oder warum sie nicht regeln kann. Die Attribute zeigen, ob Werte angenommen oder gemessen sind. |
-| Problem | An, wenn ein Messwert fehlt oder die Klima der gemeldeten Temperatur nicht folgt |
+| Status | Regelt, heizt nur nach Außentemperatur, rechnet nur mit oder warum sie nicht regeln kann. Die Attribute zeigen, ob Werte angenommen oder gemessen sind. |
+| Problem | An, wenn ein Messwert fehlt, ein Raumfühler ausgefallen ist oder die Klima der gemeldeten Temperatur nicht folgt |
 | Messlauf starten / abbrechen, Heizkurve aus Verlauf | Siehe oben |
 | Regelstärke, Leistungsbedarf bei 4 °C | Zum Nachstellen. Schwankt der Raum, die Regelstärke senken. |
 
@@ -103,6 +103,8 @@ Lüfterstufen, Abschalten bei zu warmem Raum, eine Entität für die Nacht und a
 
 - **Wählst du von Hand eine andere Lüfterstufe** (zum Beispiel *high*), lässt die Integration den Lüfter in Ruhe, bis du wieder eine ihrer beiden Stufen einstellst.
 - **Abschalten:** Zuerst wird gedrosselt. Erst wenn der Raum trotzdem rund 0,5 K zu warm wird, schaltet sie die Klima ab, normalerweise nur über 5 °C Außentemperatur. Das lässt sich ausschalten, dann kann der Raum an milden oder sonnigen Tagen aber immer wärmer werden.
+- **Fällt ein Raumfühler aus,** wird das als Problem gemeldet. Ein Ausfall liegt vor, wenn er 15 Minuten nicht erreichbar ist oder drei Stunden lang nichts gemeldet hat. Gibt es einen zweiten Fühler, übernimmt dieser allein. Ohne jede Raumtemperatur heizt die Klima bis zu zwölf Stunden nur nach der Außentemperatur weiter, danach benutzt sie ihren eigenen Fühler. In dieser Zeit gleicht nichts Sonne oder offene Fenster aus.
+- **Vorlagen-Sensoren (Template)** melden gleichbleibende Werte nicht neu. Bleibt die Temperatur drei Stunden gleich, sieht das wie ein Ausfall aus. Trage deshalb den Fühler selbst ein.
 - **Fällt Home Assistant aus,** bleibt die Klima mit homeassistant-mitsubishi beim zuletzt gemeldeten Wert. Im schlimmsten Fall bleibt sie aus oder heizt weiter, bis Home Assistant zurück ist. ESPHome wechselt nach `remote_temperature_timeout` auf den internen Fühler.
 - **Ein Neustart von Home Assistant** kann die Klima für ein paar Minuten anhalten, weil sie kurz ihren internen Fühler benutzt.
 - **Der WLAN-Adapter kann sich** mit Remote-Temperatur für 20 Minuten oder länger **aufhängen** ([Issue 47](https://github.com/pymitsubishi/homeassistant-mitsubishi/issues/47)). Die Integration meldet das als Problem, beheben kann sie es nicht.

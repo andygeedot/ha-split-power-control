@@ -42,6 +42,7 @@ FAN_RETRY = 300  # seconds
 NOT_ACCEPTED_AFTER = 15  # minutes
 POWER_ZERO_AFTER = 10  # minutes
 SOURCE_MISSING_AFTER = 10  # minutes
+GAP_SAMPLES = 120  # minutes, how slowly the difference between two room sensors is learned
 NO_VALUE = (None, STATE_UNAVAILABLE, STATE_UNKNOWN)
 
 
@@ -55,6 +56,8 @@ class Readings:
     hvac_action: str | None = None
     fan: str = ""
     room: float | None = None
+    outdoor_only: bool = False
+    failed: list[str] = field(default_factory=list)
     power: float | None = None
     outdoor: float | None = None
     stage: int = 0
@@ -90,6 +93,7 @@ class SplitPowerCoordinator(DataUpdateCoordinator[Result]):
         self.enabled = False
         self.state: dict[str, Any] = new_state()
         self.held: dict[str, list[float]] = {}
+        self.room_gap: dict[str, Any] = {}
         self.calibration: Calibration | None = None
         self.last_calibration: dict[str, Any] = {}
         self.last_step = 0
@@ -99,6 +103,7 @@ class SplitPowerCoordinator(DataUpdateCoordinator[Result]):
         self.fan_call_ts = 0
         self.zero_minutes = 0
         self.missing: dict[str, int] = {}
+        self.failed: dict[str, int] = {}
         self.seen: deque[float] = deque(maxlen=5)
         self.mismatch = 0
         self.log: deque[dict[str, Any]] = deque(maxlen=180)
@@ -133,6 +138,7 @@ class SplitPowerCoordinator(DataUpdateCoordinator[Result]):
         self.enabled = bool(data.get("enabled", False))
         self.state = {**new_state(), **data.get("state", {})}
         self.held = data.get("held", {})
+        self.room_gap = data.get("room_gap", {})
         self.last_calibration = data.get("last_calibration", {})
 
     async def async_save(self) -> None:
@@ -141,6 +147,7 @@ class SplitPowerCoordinator(DataUpdateCoordinator[Result]):
                 "enabled": self.enabled,
                 "state": self.state,
                 "held": self.held,
+                "room_gap": self.room_gap,
                 "last_calibration": self.last_calibration,
             }
         )
@@ -159,11 +166,11 @@ class SplitPowerCoordinator(DataUpdateCoordinator[Result]):
             return
         r = self.data.readings
         reason = self._reason(r)
-        if reason:
+        if reason or r.room is None:
             raise ServiceValidationError(translation_domain=c.DOMAIN, translation_key="calibration_not_ready")
         if not self.option(c.CONF_SWITCH_FAN, True):
             raise ServiceValidationError(translation_domain=c.DOMAIN, translation_key="calibration_needs_fan")
-        assert r.room is not None and r.target is not None and r.outdoor is not None
+        assert r.target is not None and r.outdoor is not None
         if abs(r.room - r.target) > 0.7 or not -3 <= r.outdoor <= 14:
             raise ServiceValidationError(translation_domain=c.DOMAIN, translation_key="calibration_conditions")
         prof = self.profile
@@ -214,16 +221,58 @@ class SplitPowerCoordinator(DataUpdateCoordinator[Result]):
             return state is not None
         return now - state.last_reported.timestamp() <= max_age
 
-    def _read_room(self, now: int) -> float | None:
-        first = to_celsius(self._state(c.CONF_ROOM)) if self._fresh(c.CONF_ROOM, now, c.ROOM_MAX_AGE) else None
-        if first is not None and not 0 < first < 45:
-            first = None
-        if first is not None and self.option(c.CONF_ROOM_2) and self._fresh(c.CONF_ROOM_2, now, c.ROOM_MAX_AGE):
-            second = to_celsius(self._state(c.CONF_ROOM_2))
-            if second is not None and 0 < second < 45:
-                share = self.option(c.CONF_ROOM_2_SHARE, c.DEFAULT_SHARE) / 100
-                first = (1 - share) * first + share * second
-        return self._hold("room", first, now, c.ROOM_HOLD)
+    def _read_room_sensor(self, key: str, now: int) -> float | None:
+        value = to_celsius(self._state(key)) if self._fresh(key, now, c.ROOM_MAX_AGE) else None
+        if value is not None and not 0 < value < 45:
+            value = None
+        return self._hold(self.option(key), value, now, c.ROOM_HOLD)
+
+    def _read_room(self, now: int) -> tuple[float | None, list[str]]:
+        """Room temperature and the sensors that have failed."""
+        keys = [key for key in (c.CONF_ROOM, c.CONF_ROOM_2) if self.option(key)]
+        values = {key: self._read_room_sensor(key, now) for key in keys}
+        failed = [key for key in keys if values[key] is None]
+        first, second = values.get(c.CONF_ROOM), values.get(c.CONF_ROOM_2)
+        room = first if first is not None else second
+        if len(keys) == 2 and room is not None:
+            # If one sensor fails, the other one stands in for it, shifted by the usual difference between
+            # the two. Otherwise a cooler hallway would look like a sudden drop of the room temperature.
+            gap = self._learn_gap(first, second, now)
+            if first is None:
+                assert second is not None
+                first = second + gap
+            elif second is None:
+                second = first - gap
+            share = self.option(c.CONF_ROOM_2_SHARE, c.DEFAULT_SHARE) / 100
+            room = (1 - share) * first + share * second
+        if room is not None:
+            self.held["room"] = [room, now]
+        return room, failed
+
+    def _learn_gap(self, first: float | None, second: float | None, now: int) -> float:
+        """How much warmer the first room sensor usually is than the second."""
+        pair = [self.option(c.CONF_ROOM), self.option(c.CONF_ROOM_2)]
+        if self.room_gap.get("pair") != pair:
+            self.room_gap = {"pair": pair, "value": 0.0, "count": 0}
+        gap = self.room_gap
+        # A sensor that is stuck keeps its last value. Do not learn from it until it counts as failed.
+        recent = all(self._fresh(key, now, c.ROOM_LEARN_AGE) for key in (c.CONF_ROOM, c.CONF_ROOM_2))
+        if first is not None and second is not None and recent:
+            gap["count"] = min(gap["count"] + 1, GAP_SAMPLES)
+            gap["value"] += (first - second - gap["value"]) / gap["count"]
+        return gap["value"]
+
+    def _outdoor_only(self, r: Readings, now: int) -> bool:
+        """No room temperature at all: may the unit heat by the outdoor temperature for now?"""
+        room, outdoor = self.held.get("room"), self.held.get("outdoor")
+        return (
+            self.enabled
+            and r.room is None
+            and room is not None
+            and now - room[1] <= c.OUTDOOR_ONLY_MAX
+            and outdoor is not None
+            and now - outdoor[1] <= c.OUTDOOR_ONLY_AGE
+        )
 
     def _read_power(self, now: int) -> float | None:
         value = to_watts(self._state(c.CONF_POWER))
@@ -265,7 +314,9 @@ class SplitPowerCoordinator(DataUpdateCoordinator[Result]):
             r.current = climate_temperature(self.hass, climate, ATTR_CURRENT_TEMPERATURE)
             target = climate_temperature(self.hass, climate, ATTR_TEMPERATURE)
             r.target = None if target is None else half_degree(target)
-        r.room, r.power, r.outdoor = self._read_room(now), self._read_power(now), self._read_outdoor(now)
+        r.room, r.failed = self._read_room(now)
+        r.power, r.outdoor = self._read_power(now), self._read_outdoor(now)
+        r.outdoor_only = self._outdoor_only(r, now)
         stage = to_stage(self._state(c.CONF_STAGE))
         r.stage_estimated = stage is None
         r.stage = self._estimate_stage(r.power, r.fan) if stage is None else stage
@@ -279,7 +330,7 @@ class SplitPowerCoordinator(DataUpdateCoordinator[Result]):
             return c.NO_CLIMATE
         if not r.heating or r.target is None:
             return c.NOT_HEATING
-        if r.room is None:
+        if r.room is None and not r.outdoor_only:
             return c.NO_ROOM
         if r.power is None:
             return c.NO_POWER
@@ -317,10 +368,10 @@ class SplitPowerCoordinator(DataUpdateCoordinator[Result]):
             # +0.1: some integrations cut off to half degrees, others round. Both end up at `seen`.
             # +0.01 now and then: ESPHome only gets values that change and would time out otherwise.
             reported = round(clip(seen, 5.0, 36.0) + 0.1 + 0.01 * (self.ticks // 2 % 2), 2)
-        driving = status in (c.REGULATING, c.CALIBRATING)
+        driving = status in (c.REGULATING, c.OUTDOOR_ONLY, c.CALIBRATING)
         if full:
             self._check_accepted(r, seen if driving else None)
-            self._update_issues()
+            self._update_issues(r)
             self._remember(now, r, status, seen)
             if self.ticks % SAVE_EVERY == 0:
                 await self.async_save()
@@ -328,9 +379,10 @@ class SplitPowerCoordinator(DataUpdateCoordinator[Result]):
 
     async def _regulate(self, r: Readings, reason: str, now: int, full: bool) -> tuple[str, float | None]:
         prof = self.profile
-        values = (r.target, r.room, r.power, r.outdoor)
-        if full and r.climate_ok and None not in values:
-            assert r.target is not None and r.room is not None and r.power is not None and r.outdoor is not None
+        running = c.OUTDOOR_ONLY if r.outdoor_only else c.REGULATING
+        complete = None not in (r.target, r.power, r.outdoor) and (r.room is not None or r.outdoor_only)
+        if full and r.climate_ok and complete:
+            assert r.target is not None and r.power is not None and r.outdoor is not None
             if self.state["mode"] == STOPPED and now - self.state["ts"] > 90:
                 # While Home Assistant restarts, the unit uses its own sensor and may start by itself. That does
                 # not mean that stopping failed (which would block it for six hours), so begin to wait again.
@@ -345,7 +397,7 @@ class SplitPowerCoordinator(DataUpdateCoordinator[Result]):
                     fan=r.fan,
                     outdoor=r.outdoor,
                     enabled=self.enabled,
-                    may_stop=self._may_stop(r.room - r.target, r.outdoor),
+                    may_stop=self._may_stop(0.0 if r.room is None else r.room - r.target, r.outdoor),
                     day=r.day,
                     may_switch_fan=self.option(c.CONF_SWITCH_FAN, True),
                     reason=reason,
@@ -361,13 +413,13 @@ class SplitPowerCoordinator(DataUpdateCoordinator[Result]):
         if not self.enabled:
             return c.MONITORING, None
         if not self.state["active"] or "command" not in self.state:
-            return c.REGULATING, None  # switched on between two steps
+            return running, None  # switched on between two steps
         if full and self.option(c.CONF_SWITCH_FAN, True):
             assert r.power is not None
             wanted = self.state["fan"]
             if fan_change_allowed(r.fan, wanted, r.power, r.stage, now - self.stage_ts, self.state["mode"], prof):
                 await self._set_fan(wanted, now)
-        return c.REGULATING, self._commanded()
+        return running, self._commanded()
 
     def _commanded(self) -> float | None:
         """The half degree the unit should see."""
@@ -450,7 +502,7 @@ class SplitPowerCoordinator(DataUpdateCoordinator[Result]):
         else:
             self.mismatch += 1
 
-    def _update_issues(self) -> None:
+    def _update_issues(self, r: Readings) -> None:
         self._issue("not_accepted", self.mismatch >= NOT_ACCEPTED_AFTER)
         self._issue("power_zero", self.zero_minutes >= POWER_ZERO_AFTER)
         for key in (c.CONF_POWER, c.CONF_ROOM, c.CONF_OUTDOOR, c.CONF_STAGE, c.CONF_ROOM_2, c.CONF_NIGHT, c.CONF_CLIMATE):
@@ -459,6 +511,15 @@ class SplitPowerCoordinator(DataUpdateCoordinator[Result]):
             self.missing[key] = self.missing.get(key, 0) + 1 if gone else 0
             self._issue(
                 f"source_missing_{key}", self.missing[key] >= SOURCE_MISSING_AFTER, "source_missing", entity=entity_id or ""
+            )
+        for key in (c.CONF_ROOM, c.CONF_ROOM_2):
+            failed = r.heating and key in r.failed and not self.missing[key]
+            self.failed[key] = self.failed.get(key, 0) + 1 if failed else 0
+            self._issue(
+                f"room_failed_{key}",
+                self.failed[key] >= SOURCE_MISSING_AFTER,
+                "room_failed",
+                entity=self.option(key) or "",
             )
 
     def _issue(self, name: str, active: bool, translation_key: str | None = None, **placeholders: str) -> None:
@@ -488,6 +549,7 @@ class SplitPowerCoordinator(DataUpdateCoordinator[Result]):
                 "status": status,
                 "target": r.target,
                 "room": None if r.room is None else round(r.room, 2),
+                "failed": r.failed,
                 "current": r.current,
                 "power": None if r.power is None else round(r.power, 1),
                 "stage": r.stage,

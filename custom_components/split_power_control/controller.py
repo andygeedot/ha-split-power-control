@@ -76,7 +76,7 @@ class Inputs:
 
     ts: int
     target: float
-    room: float
+    room: float | None  # None: heat by the outdoor temperature alone
     power: float
     stage: int
     fan: str
@@ -105,12 +105,17 @@ def step(inp: Inputs, old: dict[str, Any], prof: Profile) -> dict[str, Any]:
     strong_fan = inp.fan == prof.fan_strong
 
     # --- averages; start again after a gap of more than 10 minutes -----------------------------
-    fresh = s["room_avg"] is None or s["power_avg"] is None or t - s["ts"] > 600
-    room_avg = inp.room if fresh else s["room_avg"] + (inp.room - s["room_avg"]) / 15
-    power_avg = inp.power if fresh else s["power_avg"] + (inp.power - s["power_avg"]) / 2.5
-    err = inp.target - room_avg
-    err_now = inp.target - inp.room
-    trend = inp.room - room_avg
+    gap = t - s["ts"] > 600
+    power_avg = inp.power if gap or s["power_avg"] is None else s["power_avg"] + (inp.power - s["power_avg"]) / 2.5
+    blind = inp.room is None
+    if inp.room is None:
+        # Act as if the room were right: the heating curve and what the trim has learned so far remain.
+        room_avg, err, err_now, trend = None, 0.0, 0.0, 0.0
+    else:
+        room_avg = inp.room if gap or s["room_avg"] is None else s["room_avg"] + (inp.room - s["room_avg"]) / 15
+        err = inp.target - room_avg
+        err_now = inp.target - inp.room
+        trend = inp.room - room_avg
 
     active = inp.enabled and inp.reason == ""
     restart = active and t - s["active_ts"] > 900
@@ -182,7 +187,7 @@ def step(inp: Inputs, old: dict[str, Any], prof: Profile) -> dict[str, Any]:
     elif (too_warm and since >= 2700) or (may_stop and err_now <= -0.55 and since >= 1200):
         new = STOPPED
     else:
-        enter = wish == STRONG and ((since >= 1800 and err >= 0.1) or err_now >= 0.3)
+        enter = wish == STRONG and ((since >= 1800 and (err >= 0.1 or blind)) or err_now >= 0.3)
         new = STRONG if enter else QUIET
     changed = new != mode
     mode_ts = t if changed else s["mode_ts"]
@@ -193,7 +198,7 @@ def step(inp: Inputs, old: dict[str, Any], prof: Profile) -> dict[str, Any]:
     at_floor = err < 0 and target_power < floor_now
     trim = s["trim"]
     if (
-        active and not holding and 0 < raw < limit and abs(err) < 0.6
+        active and not blind and not holding and 0 < raw < limit and abs(err) < 0.6
         and not (new == STOPPED and err < 0) and not at_floor
     ):  # fmt: skip
         trim = clip(trim + kp * err / 240.0, -200 * size, 200 * size)
@@ -280,7 +285,8 @@ def step(inp: Inputs, old: dict[str, Any], prof: Profile) -> dict[str, Any]:
         offset, carry = 0.0, 0.0
 
     return {
-        "room_avg": round(room_avg, 4), "power_avg": round(power_avg, 2), "trim": round(trim, 2),
+        "room_avg": None if room_avg is None else round(room_avg, 4),
+        "power_avg": round(power_avg, 2), "trim": round(trim, 2),
         "bias": round(bias, 4), "carry": round(carry, 4), "ramp": round(ramp, 1),
         "mode": new, "mode_ts": mode_ts, "kick_ts": kick_ts, "defrost_ts": defrost_ts,
         "strain_ts": strain_ts, "no_stop_ts": no_stop_ts, "boosting": boosting, "active": active,

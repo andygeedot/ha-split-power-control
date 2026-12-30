@@ -14,7 +14,7 @@ from custom_components.split_power_control.controller import (
 from .plant import Plant
 
 
-def run(plant, prof=None, hours=30, target=lambda m: 21.0, may_stop=True, day=True):
+def run(plant, prof=None, hours=30, target=lambda m: 21.0, may_stop=True, day=True, blind=lambda m: False):
     prof = prof or Profile()
     state, offset, fan, rows, switches, age, last = new_state(), 0.0, "medium", [], 0, 9, 3
     for m in range(hours * 60):
@@ -26,7 +26,7 @@ def run(plant, prof=None, hours=30, target=lambda m: 21.0, may_stop=True, day=Tr
             Inputs(
                 ts=1_000_000 + 60 * m,
                 target=target(m),
-                room=plant.reading,
+                room=None if blind(m) else plant.reading,
                 power=power,
                 stage=stage,
                 fan=fan,
@@ -97,6 +97,18 @@ def test_too_warm_stops_only_when_allowed():
     rows, _ = run(Plant(outdoor=lambda m: 10.0, gains=sun), may_stop=False)
     assert not any(r[2] == "stopped" for r in rows)
     assert max(r[3] for r in rows) <= 1.11
+
+
+@pytest.mark.parametrize("house", [0.8, 1.0, 1.2])
+@pytest.mark.parametrize("change", [-6, 0, 6])
+def test_twelve_hours_without_room_temperature(house, change):
+    """Two days to learn, then only the outdoor temperature is known while it changes from 4 °C."""
+    begin, end = 48 * 60, 60 * 60
+    outdoor = lambda m: 4 + change * min(max(m - begin, 0) / 720, 1)  # noqa: E731
+    rows, _ = run(Plant(outdoor=outdoor, house=house), hours=72, blind=lambda m: begin <= m < end)
+    assert max(abs(r[0]) for r in rows[begin:end]) < 1.0
+    assert all(-1.01 <= r[3] <= 1.11 for r in rows[begin:end])
+    assert abs(rows[-1][0]) < 0.4
 
 
 def test_command_stays_in_safe_range():

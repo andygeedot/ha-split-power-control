@@ -9,7 +9,7 @@ from pytest_homeassistant_custom_component.components.diagnostics import get_dia
 
 from custom_components.split_power_control.const import DOMAIN
 
-from .helpers import CLIMATE, OUTDOOR, OUTPUT, POWER, ROOM, STAGE, STATUS, SWITCH, FakeUnit, setup, value
+from .helpers import CLIMATE, HALL, OUTDOOR, OUTPUT, POWER, ROOM, STAGE, STATUS, SWITCH, FakeUnit, setup, value
 from .plant import Plant
 
 
@@ -71,18 +71,190 @@ async def test_output_changes_regularly(hass, unit):
     assert len(seen) == 2
 
 
-async def test_short_dropout_is_bridged_long_one_is_not(hass, unit):
+PROBLEM = "binary_sensor.ac_problem"
+
+
+def room_issue(hass, entry, key="room_entity"):
+    return (DOMAIN, f"room_failed_{key}_{entry.entry_id}") in ir.async_get(hass).issues
+
+
+async def test_without_room_temperature_it_heats_by_the_outdoor_temperature(hass, unit):
+    unit.room = 20.8
+    entry = await setup(hass, unit)
+    x = entry.runtime_data
+    await turn(hass, True)
+    await unit.minutes(60)
+    unit.fail(ROOM)
+    await unit.minutes(10)  # a short dropout is bridged
+    assert hass.states.get(STATUS).state == "regulating"
+    assert hass.states.get(PROBLEM).state == "off"
+    await unit.minutes(8)
+    trim = x.state["trim"]
+    assert trim > 1
+    assert hass.states.get(STATUS).state == "outdoor_only"
+    assert hass.states.get(PROBLEM).state == "on"
+    assert hass.states.get(PROBLEM).attributes["failed_room_sensors"] == [ROOM]
+    assert hass.states.get("binary_sensor.ac_controller_active").state == "on"
+    assert hass.states.get("sensor.ac_room_temperature").state == "unknown"
+    assert not room_issue(hass, entry)
+    for _ in range(11):  # the unit gets a value every minute
+        await unit.minutes(60)
+        assert 20.0 <= understood(hass) <= 22.0
+    assert room_issue(hass, entry)
+    assert x.state["trim"] == trim
+    assert value(hass, "sensor.ac_target_power") == pytest.approx(x.state["demand"] + trim, abs=0.2)
+    unit.outdoor = 0.0  # the heating curve still counts
+    await unit.minutes(2)
+    assert value(hass, "sensor.ac_target_power") == pytest.approx(337 + trim, abs=0.2)
+    # not forever: without any feedback from the room the error would keep growing
+    await unit.minutes(60)
+    assert hass.states.get(STATUS).state == "no_room"
+    assert hass.states.get(OUTPUT).state == STATE_UNAVAILABLE
+
+
+async def test_room_sensor_comes_back(hass, unit):
+    entry = await setup(hass, unit)
+    await turn(hass, True)
+    await unit.minutes(10)
+    unit.fail(ROOM)
+    await unit.minutes(60)
+    assert hass.states.get(STATUS).state == "outdoor_only"
+    assert room_issue(hass, entry)
+    unit.silent.clear()
+    unit.room = 20.5
+    await unit.minutes(1)
+    assert hass.states.get(STATUS).state == "regulating"
+    assert hass.states.get(PROBLEM).state == "off"
+    assert not room_issue(hass, entry)
+    assert entry.runtime_data.state["room_avg"] == 20.5  # starts from the new value, not from the old average
+    assert understood(hass) <= 20.5
+
+
+async def test_constant_template_sensor(hass, unit):
+    """Template sensors do not report an unchanged value again. After three hours that looks like a failure."""
+    unit.room = 20.96
+    entry = await setup(hass, unit)
+    await turn(hass, True)
+    await unit.minutes(3)
+    unit.silent.add(ROOM)
+    await unit.minutes(175)
+    assert hass.states.get(STATUS).state == "regulating"
+    assert hass.states.get(PROBLEM).state == "off"
+    await unit.minutes(20)
+    assert hass.states.get(STATUS).state == "outdoor_only"
+    assert hass.states.get(PROBLEM).state == "on"
+    assert 20.0 <= understood(hass) <= 22.0
+    await unit.minutes(10)
+    assert room_issue(hass, entry)
+    unit.silent.clear()
+    unit.room = 20.9
+    await unit.minutes(1)
+    assert hass.states.get(STATUS).state == "regulating"
+    assert hass.states.get(PROBLEM).state == "off"
+
+
+@pytest.mark.parametrize("stuck", [False, True])
+async def test_second_room_sensor_takes_over_without_a_jump(hass, unit, stuck):
+    unit.room, unit.hall = 21.0, 20.6
+    entry = await setup(hass, unit, room_2_entity=HALL, room_2_share=20)
+    await turn(hass, True)
+    await unit.minutes(30)
+    room = "sensor.ac_room_temperature"
+    assert value(hass, room) == pytest.approx(20.92)
+    unit.silent.add(ROOM)
+    if not stuck:
+        unit.fail(ROOM)
+    await unit.minutes(200 if stuck else 20)
+    assert hass.states.get(STATUS).state == "regulating"
+    assert value(hass, room) == pytest.approx(20.92)
+    assert hass.states.get(PROBLEM).state == "on"
+    unit.hall = 20.1  # now it follows the second sensor alone
+    await unit.minutes(12)
+    assert value(hass, room) == pytest.approx(20.42)
+    assert room_issue(hass, entry)
+    assert not room_issue(hass, entry, "room_2_entity")
+    unit.silent.clear()
+    await unit.minutes(1)
+    assert value(hass, room) == pytest.approx(0.8 * 21.0 + 0.2 * 20.1)
+    assert hass.states.get(PROBLEM).state == "off"
+    assert not room_issue(hass, entry)
+
+
+async def test_difference_is_not_learned_from_a_stuck_sensor(hass, unit):
+    unit.room, unit.hall = 21.0, 20.6
+    entry = await setup(hass, unit, room_2_entity=HALL)
+    await unit.minutes(30)
+    unit.silent.add(ROOM)
+    await unit.minutes(61)
+    unit.hall = 19.6
+    await unit.minutes(90)
+    assert entry.runtime_data.room_gap["value"] == pytest.approx(0.4)
+
+
+async def test_second_room_sensor_fails(hass, unit):
+    unit.room, unit.hall = 21.0, 20.6
+    entry = await setup(hass, unit, room_2_entity=HALL, room_2_share=20)
+    await turn(hass, True)
+    await unit.minutes(30)
+    unit.fail(HALL)
+    await unit.minutes(30)
+    assert hass.states.get(STATUS).state == "regulating"
+    assert value(hass, "sensor.ac_room_temperature") == pytest.approx(20.92)
+    assert room_issue(hass, entry, "room_2_entity")
+    unit.fail(ROOM)
+    await unit.minutes(20)
+    assert hass.states.get(STATUS).state == "outdoor_only"
+
+
+async def test_without_room_and_outdoor_temperature_the_unit_is_on_its_own(hass, unit):
     await setup(hass, unit)
     await turn(hass, True)
     await unit.minutes(3)
-    hass.states.async_set(ROOM, STATE_UNAVAILABLE)
-    await unit.minutes(10, write=False)
-    assert hass.states.get(STATUS).state == "regulating"
-    await unit.minutes(8, write=False)
+    unit.fail(ROOM)
+    unit.outdoor = -63.5
+    await unit.minutes(50)
+    assert hass.states.get(STATUS).state == "outdoor_only"
+    await unit.minutes(12)
+    assert hass.states.get(STATUS).state == "no_room"
+
+
+async def test_switched_off_it_does_not_heat_by_the_outdoor_temperature(hass, unit):
+    await setup(hass, unit)
+    await unit.minutes(3)
+    unit.fail(ROOM)
+    await unit.minutes(20)
     assert hass.states.get(STATUS).state == "no_room"
     assert hass.states.get(OUTPUT).state == STATE_UNAVAILABLE
-    await unit.minutes(1)
-    assert hass.states.get(STATUS).state == "regulating"
+    with pytest.raises(ServiceValidationError):
+        await press(hass, "start_measurement_run")
+
+
+async def test_failure_survives_a_reload(hass, unit):
+    unit.room, unit.hall = 21.0, 20.6
+    entry = await setup(hass, unit, room_2_entity=HALL)
+    await turn(hass, True)
+    await unit.minutes(30)
+    unit.fail(ROOM)
+    await unit.minutes(20)
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await unit.minutes(2)
+    assert value(hass, "sensor.ac_room_temperature") == pytest.approx(20.92)  # still knows the difference
+    unit.fail(HALL)
+    await unit.minutes(20)
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await unit.minutes(2)
+    assert hass.states.get(STATUS).state == "outdoor_only"
+
+
+async def test_no_measurement_run_without_room_temperature(hass, unit):
+    await setup(hass, unit)
+    await turn(hass, True)
+    await unit.minutes(3)
+    unit.fail(ROOM)
+    await unit.minutes(20)
+    assert hass.states.get(STATUS).state == "outdoor_only"
+    with pytest.raises(ServiceValidationError):
+        await press(hass, "start_measurement_run")
 
 
 async def test_unchanged_values_of_the_unit_are_not_old(hass, unit):
@@ -233,8 +405,8 @@ async def test_fahrenheit_system(hass, unit):
 
 
 async def test_second_room_sensor(hass, unit):
-    hass.states.async_set("sensor.hall", "18.0", {"unit_of_measurement": "°C"})
-    await setup(hass, unit, room_2_entity="sensor.hall", room_2_share=20)
+    unit.hall = 18.0
+    await setup(hass, unit, room_2_entity=HALL, room_2_share=20)
     assert value(hass, "sensor.ac_room_temperature") == pytest.approx(20.4)
 
 

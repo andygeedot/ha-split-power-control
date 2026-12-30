@@ -126,6 +126,16 @@ In the test home, complete stops were felt as uncomfortable.
 
 **Solution:** throttle first and run on the lowest stage for a while. Stop only if the room still gets too warm, normally only above 5 °C outside. Without any stops, though, the room keeps warming up on mild days.
 
+### Problem 12: a room sensor fails
+
+In the first version the reported temperature disappeared as soon as the room sensor failed. The unit then used its own sensor. One night that sensor read about 3 K more than the room, and the unit stopped heating for about twelve minutes. The sensor was not even broken: a template sensor had been chosen, and those do not report an unchanged value again.
+
+**Solution:** a failure is still detected and reported, but the unit is no longer left alone.
+
+- **Failed** means unavailable for 15 minutes or nothing reported for three hours. A stuck sensor and a value that really stays the same look alike from outside, so both are treated the same way.
+- **There is a second sensor:** it takes over alone. The controller keeps learning how far the two usually are apart and allows for it. Otherwise a cooler hallway would look like a sudden drop in temperature.
+- **There is no room temperature left:** the heating curve and the learned trim set the power, and the trim stops learning meanwhile. In simulation the room stayed within 1 K of the target for twelve hours, even with a heating curve that was 20 % off and weather that changed by 6 K. Sun and open windows are not included. After twelve hours, or if the outdoor temperature has been missing for an hour too, the unit uses its own sensor.
+
 ## Where the start values come from
 
 Every home is different, and the test home is a special case. The setup assistant asks for the unit's heating capacity, the heated area, the insulation and other heating. From this it estimates:

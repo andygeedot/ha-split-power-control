@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from homeassistant.components.binary_sensor import BinarySensorDeviceClass, BinarySensorEntity
 from homeassistant.const import EntityCategory
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .const import CALIBRATING, MONITORING, NOT_HEATING, REGULATING
+from .const import CALIBRATING, MONITORING, NOT_HEATING, OUTDOOR_ONLY, REGULATING
 from .coordinator import SplitPowerConfigEntry
 from .entity import SplitPowerEntity
 
@@ -23,7 +25,7 @@ class ActiveSensor(SplitPowerEntity, BinarySensorEntity):
 
     @property
     def is_on(self) -> bool:
-        return self.coordinator.data.status in (REGULATING, CALIBRATING)
+        return self.coordinator.data.status in (REGULATING, OUTDOOR_ONLY, CALIBRATING)
 
 
 class ProblemSensor(SplitPowerEntity, BinarySensorEntity):
@@ -33,8 +35,15 @@ class ProblemSensor(SplitPowerEntity, BinarySensorEntity):
     @property
     def is_on(self) -> bool:
         data = self.coordinator.data
-        return data.not_accepted or data.status not in (REGULATING, CALIBRATING, MONITORING, NOT_HEATING)
+        if data.status == NOT_HEATING:
+            return data.not_accepted
+        return data.not_accepted or bool(data.readings.failed) or data.status not in (REGULATING, CALIBRATING, MONITORING)
 
     @property
-    def extra_state_attributes(self) -> dict[str, bool | int]:
-        return {"not_accepted": self.coordinator.data.not_accepted, "minutes_not_followed": self.coordinator.mismatch}
+    def extra_state_attributes(self) -> dict[str, Any]:
+        x = self.coordinator
+        return {
+            "not_accepted": x.data.not_accepted,
+            "minutes_not_followed": x.mismatch,
+            "failed_room_sensors": [x.option(key) for key in x.data.readings.failed],
+        }

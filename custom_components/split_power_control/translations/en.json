@@ -24,12 +24,12 @@
         },
         "data_description": {
           "power_entity": "Built-in measurement or a smart plug for the outdoor unit only. It has to update at least once per minute.",
-          "room_entity": "A sensor in the room, away from the air stream. Not the unit's own sensor.",
+          "room_entity": "A sensor in the room, away from the air stream. Not the unit's own sensor. Choose the sensor itself rather than a template sensor: those do not report an unchanged value again and count as failed after three hours.",
           "stage_entity": "The stage that is really running, not the selected one: \"Power mode\" in the Mitsubishi integration, \"stage_sensor\" in ESPHome. Estimated from the power if empty.",
           "night_entity": "While it is on, the louder fan mode is used a little earlier. Without it the daytime limits always apply.",
           "fan_quiet": "Tested with \"auto\": only there did the test unit get down to its lowest power.",
           "fan_strong": "Tested with \"medium\".",
-          "room_2_entity": "Only for a second sensor in another place, for example the hallway. Otherwise leave it empty."
+          "room_2_entity": "Only for a second sensor in another place, for example the hallway. If one of the two fails, the other takes over alone. Otherwise leave it empty."
         }
       },
       "house": {
@@ -96,12 +96,12 @@
         },
         "data_description": {
           "power_entity": "Built-in measurement or a smart plug for the outdoor unit only. It has to update at least once per minute.",
-          "room_entity": "A sensor in the room, away from the air stream. Not the unit's own sensor.",
+          "room_entity": "A sensor in the room, away from the air stream. Not the unit's own sensor. Choose the sensor itself rather than a template sensor: those do not report an unchanged value again and count as failed after three hours.",
           "stage_entity": "The stage that is really running, not the selected one: \"Power mode\" in the Mitsubishi integration, \"stage_sensor\" in ESPHome. Estimated from the power if empty.",
           "night_entity": "While it is on, the louder fan mode is used a little earlier. Without it the daytime limits always apply.",
           "fan_quiet": "Tested with \"auto\": only there did the test unit get down to its lowest power.",
           "fan_strong": "Tested with \"medium\".",
-          "room_2_entity": "Only for a second sensor in another place, for example the hallway. Otherwise leave it empty."
+          "room_2_entity": "Only for a second sensor in another place, for example the hallway. If one of the two fails, the other takes over alone. Otherwise leave it empty."
         }
       },
       "behaviour": {
@@ -223,6 +223,7 @@
         "name": "Status",
         "state": {
           "regulating": "Regulating",
+          "outdoor_only": "Heating by outdoor temperature only",
           "monitoring": "Only calculating",
           "calibrating": "Measurement run",
           "no_climate": "Air conditioner not available",
@@ -265,6 +266,10 @@
     "source_missing": {
       "title": "{name}: an entity is missing",
       "description": "{entity} no longer exists. It may have been renamed. Choose the right one in the options of Split Power Control. If it is the air conditioner itself, remove the entry and set it up again."
+    },
+    "room_failed": {
+      "title": "{name}: room sensor failed",
+      "description": "{entity} no longer has a current value. If there is a second room sensor, it takes over alone. Without any room temperature the unit heats by the outdoor temperature for at most twelve hours, after that it uses its own sensor. Check the battery and connection of the sensor. With a template sensor, the value may simply have stayed the same for three hours. In that case, choose the sensor itself in the options."
     }
   },
   "exceptions": {
@@ -285,6 +290,9 @@
     },
     "no_room": {
       "message": "The room sensor has no plausible value."
+    },
+    "template_room": {
+      "message": "A template sensor is chosen as room sensor. It does not report an unchanged value again and therefore counts as failed after three hours. Better choose the sensor itself."
     },
     "no_outdoor": {
       "message": "The outdoor temperature is missing or implausible. Units often report -63.5 °C while they are off."

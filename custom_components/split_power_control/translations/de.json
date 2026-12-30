@@ -24,12 +24,12 @@
         },
         "data_description": {
           "power_entity": "Interne Messung oder eine Steckdose nur für das Außengerät. Sie muss sich mindestens jede Minute aktualisieren.",
-          "room_entity": "Ein Fühler im Raum, nicht im Luftstrom. Nicht der Fühler der Klima selbst.",
+          "room_entity": "Ein Fühler im Raum, nicht im Luftstrom. Nicht der Fühler der Klima selbst. Möglichst der Fühler direkt, kein Vorlagen-Sensor (Template): Der meldet gleichbleibende Werte nicht neu und gilt nach drei Stunden als ausgefallen.",
           "stage_entity": "Die wirklich laufende Stufe, nicht die eingestellte: „Power mode“ in der Mitsubishi-Integration, „stage_sensor“ in ESPHome. Ohne Angabe wird sie aus der Leistung geschätzt.",
           "night_entity": "Solange sie an ist, wird die lautere Lüfterstufe etwas früher benutzt. Ohne Angabe gelten immer die Grenzen für den Tag.",
           "fan_quiet": "Getestet mit „auto“: Nur dort kam das Testgerät auf seine niedrigste Leistung.",
           "fan_strong": "Getestet mit „medium“.",
-          "room_2_entity": "Nur für einen zweiten Fühler an einer anderen Stelle, zum Beispiel im Flur. Sonst leer lassen."
+          "room_2_entity": "Nur für einen zweiten Fühler an einer anderen Stelle, zum Beispiel im Flur. Fällt einer der beiden aus, übernimmt der andere allein. Sonst leer lassen."
         }
       },
       "house": {
@@ -96,12 +96,12 @@
         },
         "data_description": {
           "power_entity": "Interne Messung oder eine Steckdose nur für das Außengerät. Sie muss sich mindestens jede Minute aktualisieren.",
-          "room_entity": "Ein Fühler im Raum, nicht im Luftstrom. Nicht der Fühler der Klima selbst.",
+          "room_entity": "Ein Fühler im Raum, nicht im Luftstrom. Nicht der Fühler der Klima selbst. Möglichst der Fühler direkt, kein Vorlagen-Sensor (Template): Der meldet gleichbleibende Werte nicht neu und gilt nach drei Stunden als ausgefallen.",
           "stage_entity": "Die wirklich laufende Stufe, nicht die eingestellte: „Power mode“ in der Mitsubishi-Integration, „stage_sensor“ in ESPHome. Ohne Angabe wird sie aus der Leistung geschätzt.",
           "night_entity": "Solange sie an ist, wird die lautere Lüfterstufe etwas früher benutzt. Ohne Angabe gelten immer die Grenzen für den Tag.",
           "fan_quiet": "Getestet mit „auto“: Nur dort kam das Testgerät auf seine niedrigste Leistung.",
           "fan_strong": "Getestet mit „medium“.",
-          "room_2_entity": "Nur für einen zweiten Fühler an einer anderen Stelle, zum Beispiel im Flur. Sonst leer lassen."
+          "room_2_entity": "Nur für einen zweiten Fühler an einer anderen Stelle, zum Beispiel im Flur. Fällt einer der beiden aus, übernimmt der andere allein. Sonst leer lassen."
         }
       },
       "behaviour": {
@@ -223,6 +223,7 @@
         "name": "Status",
         "state": {
           "regulating": "Regelt",
+          "outdoor_only": "Heizt nur nach Außentemperatur",
           "monitoring": "Rechnet nur mit",
           "calibrating": "Messlauf",
           "no_climate": "Klima nicht erreichbar",
@@ -265,6 +266,10 @@
     "source_missing": {
       "title": "{name}: Eine Entität fehlt",
       "description": "{entity} gibt es nicht mehr, vielleicht wurde sie umbenannt. Wähle in den Optionen von Split Power Control die richtige aus. Ist es die Klima selbst, lösche den Eintrag und richte ihn neu ein."
+    },
+    "room_failed": {
+      "title": "{name}: Raumfühler ausgefallen",
+      "description": "{entity} liefert keinen aktuellen Wert mehr. Gibt es einen zweiten Raumfühler, übernimmt dieser allein. Ohne jede Raumtemperatur heizt die Klima höchstens zwölf Stunden nur nach der Außentemperatur, danach benutzt sie ihren eigenen Fühler. Prüfe Batterie und Verbindung des Fühlers. Bei einem Vorlagen-Sensor (Template) kann der Wert auch nur drei Stunden gleich geblieben sein. Trage dann in den Optionen besser den Fühler direkt ein."
     }
   },
   "exceptions": {
@@ -285,6 +290,9 @@
     },
     "no_room": {
       "message": "Der Raumfühler liefert keinen plausiblen Wert."
+    },
+    "template_room": {
+      "message": "Als Raumfühler ist ein Vorlagen-Sensor (Template) eingetragen. Er meldet gleichbleibende Werte nicht neu und gilt deshalb nach drei Stunden als ausgefallen. Nimm besser den Fühler direkt."
     },
     "no_outdoor": {
       "message": "Die Außentemperatur fehlt oder ist unplausibel. Ausgeschaltete Geräte melden oft −63,5 °C."

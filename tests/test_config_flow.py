@@ -127,6 +127,13 @@ async def test_active_melcloud_is_pointed_out(hass, freezer, domain):
     other.mock_state(hass, ConfigEntryState.NOT_LOADED)  # nothing to unload at the end of the test
 
 
+async def test_template_sensor_as_room_sensor_is_pointed_out(hass, freezer):
+    FakeUnit(hass, freezer).write()
+    assert "template_room" not in find_warnings(hass, CLIMATE, SOURCES)
+    entry = er.async_get(hass).async_get_or_create("sensor", "template", "x", suggested_object_id="mean")
+    assert "template_room" in find_warnings(hass, CLIMATE, {**SOURCES, "room_2_entity": entry.entity_id})
+
+
 async def test_climate_of_melcloud_is_refused(hass, freezer):
     entry = er.async_get(hass).async_get_or_create("climate", "melcloudhome", "x", suggested_object_id="ac")
     assert entry.entity_id == CLIMATE

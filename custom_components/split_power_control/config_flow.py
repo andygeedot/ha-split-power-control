@@ -130,6 +130,10 @@ def find_warnings(hass: HomeAssistant, climate: str, data: dict[str, Any]) -> li
     room = to_celsius(hass.states.get(data[c.CONF_ROOM]))
     if room is None or not 0 < room < 45:
         found.append("no_room")
+    registry = er.async_get(hass)
+    rooms = [registry.async_get(data[key]) for key in (c.CONF_ROOM, c.CONF_ROOM_2) if data.get(key)]
+    if any(entry is not None and entry.platform == "template" for entry in rooms):
+        found.append("template_room")
     outdoor = to_celsius(hass.states.get(data[c.CONF_OUTDOOR]))
     if outdoor is None or not -40 < outdoor < 50:
         found.append("no_outdoor")

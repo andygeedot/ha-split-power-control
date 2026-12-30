@@ -40,7 +40,7 @@ It also **switches the fan** between a quiet and a stronger mode. This turned ou
 | Unit | Mitsubishi Electric split unit in **heating** mode, **one indoor unit per outdoor unit**. Multi-split and cooling are not supported. |
 | Connection | homeassistant-mitsubishi with *Remote* temperature source, or ESPHome CN105. MELCloud is not enough, it cannot pass on a room temperature. |
 | Power | The unit's own reading or a smart plug or meter for the outdoor unit, updated at least once per minute |
-| Room temperature | A sensor in the room, away from the air stream |
+| Room temperature | A sensor in the room, away from the air stream. Choose the sensor itself rather than a template sensor. A second sensor is possible and stands in if the first one fails. |
 | Outdoor temperature | From the unit or any other sensor |
 | Fan stage (recommended) | *Power mode* (homeassistant-mitsubishi) or `stage_sensor` (ESPHome) |
 | Home Assistant | 2026.10 or newer |
@@ -94,8 +94,8 @@ While the switch is off, the sensor passes on the real room temperature, rounded
 | Control (switch) | Hands the unit over to the controller. Off after setup. |
 | Reported temperature | The temperature your unit should use |
 | Target power, Operating mode | What the controller wants right now |
-| Status | Regulating, only calculating or why it cannot regulate. Attributes show whether values are assumed or measured. |
-| Problem | On when a reading is missing or the unit does not follow the reported temperature |
+| Status | Regulating, heating by outdoor temperature only, only calculating or why it cannot regulate. Attributes show whether values are assumed or measured. |
+| Problem | On when a reading is missing, a room sensor has failed or the unit does not follow the reported temperature |
 | Start / Abort measurement run, Heating curve from history | See above |
 | Control strength, Power needed at 4 °C | For fine-tuning. Lower the strength if the room swings. |
 
@@ -105,6 +105,8 @@ Fan modes, switching off when too warm, a night entity and all measured values a
 
 - **If you choose a different fan mode by hand** (for example *high*), the integration leaves the fan alone until you go back to one of its two modes.
 - **Switching off:** it throttles first. Only if the room still gets about 0.5 K too warm does it stop the unit, normally only above 5 °C outside. You can turn this off, but then the room can keep warming up on mild or sunny days.
+- **If a room sensor fails,** this is reported as a problem. It counts as failed when it is unavailable for 15 minutes or has not reported anything for three hours. If there is a second sensor, it takes over alone. Without any room temperature the unit keeps heating by the outdoor temperature for up to twelve hours, after that it uses its own sensor. During this time nothing makes up for sun or open windows.
+- **Template sensors** do not report an unchanged value again. If the temperature stays the same for three hours, that looks like a failure. So choose the sensor itself.
 - **If Home Assistant fails,** homeassistant-mitsubishi leaves the unit with the last reported temperature. In the worst case it stays off or keeps heating until Home Assistant is back. ESPHome returns to the internal sensor after `remote_temperature_timeout`.
 - **Restarting Home Assistant** can make the unit stop for a few minutes, because it briefly uses its internal sensor.
 - **The Wi-Fi adapter can hang** for 20 minutes or longer when remote temperature is used ([issue 47](https://github.com/pymitsubishi/homeassistant-mitsubishi/issues/47)). The integration reports this as a problem but cannot fix it.

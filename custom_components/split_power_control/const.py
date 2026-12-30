@@ -43,6 +43,9 @@ POWER_MAX_AGE = 600
 POWER_IDLE_MAX_AGE = 3600  # many plugs only report changes, and an idle unit does not change
 IDLE_POWER = 40.0
 ROOM_MAX_AGE = 3 * 3600
+ROOM_LEARN_AGE = 3600  # only learn the difference between two room sensors from values this recent
+OUTDOOR_ONLY_MAX = 12 * 3600  # how long to heat by the outdoor temperature without any room temperature
+OUTDOOR_ONLY_AGE = 3600  # and how old the outdoor temperature may be meanwhile
 POWER_HOLD = 180
 ROOM_HOLD = 900
 CLIMATE_HOLD = 600
@@ -50,6 +53,7 @@ OUTDOOR_HOLD = 12 * 3600
 
 # Reasons for not regulating, also states of the status sensor
 REGULATING = "regulating"
+OUTDOOR_ONLY = "outdoor_only"
 MONITORING = "monitoring"
 CALIBRATING = "calibrating"
 NO_CLIMATE = "no_climate"
@@ -58,4 +62,6 @@ NO_ROOM = "no_room"
 NO_POWER = "no_power"
 POWER_ZERO = "power_zero"
 NO_OUTDOOR = "no_outdoor"
-STATUS = [REGULATING, MONITORING, CALIBRATING, NO_CLIMATE, NOT_HEATING, NO_ROOM, NO_POWER, POWER_ZERO, NO_OUTDOOR]
+STATUS = [
+    REGULATING, OUTDOOR_ONLY, MONITORING, CALIBRATING, NO_CLIMATE, NOT_HEATING, NO_ROOM, NO_POWER, POWER_ZERO, NO_OUTDOOR,
+]  # fmt: skip

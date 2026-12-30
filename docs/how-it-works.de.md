@@ -139,4 +139,5 @@ Jede Wohnung ist anders. Der Assistent fragt deshalb nach Heizleistung, Fläche,
 
 - Höchstens 0,2 K neben dem Sollwert: 69 → 88 % der Zeit, gut fünf milde Tage, ein Gerät, eine Wohnung.
 - Keine messbare Energieersparnis.
-- In echt noch nicht erprobt: Frost, die interne Leistungsmessung als einzige Quelle, andere Modelle.
+- Die interne Leistungsmessung als einzige Quelle ist erst seit Kurzem im Einsatz.
+- In echt noch nicht erprobt: Frost, andere Modelle.

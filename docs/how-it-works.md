@@ -150,7 +150,8 @@ Empty answers count as 3.2 kW, 80 m², average insulation and no other heating. 
 
 - Within ±0.2 K of the target: 69 % → 88 % of the time. A good five days of mild weather, 5 to 12 °C outside, one unit, one home.
 - No measurable energy savings.
-- Not tested in reality: frost, the unit's built-in power reading as the only source, other models.
+- The unit's built-in power reading as the only source has only been in use for a short time.
+- Not tested in reality: frost, other models.
 
 ## Tests
 

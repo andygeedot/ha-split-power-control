@@ -45,7 +45,7 @@ Außerdem **schaltet sie den Lüfter** zwischen einer leisen und einer stärkere
 | Lüfterstufe (empfohlen) | *Power mode* (homeassistant-mitsubishi) oder `stage_sensor` (ESPHome) |
 | Home Assistant | ab 2026.10 |
 
-Manche Geräte melden immer 0 W ([Issue 54](https://github.com/pymitsubishi/homeassistant-mitsubishi/issues/54)). Sie brauchen eine messende Steckdose oder einen Zähler. Am Testgerät lag die interne Messung 2 % neben der Steckdose, kam aber rund 55 Sekunden später. Das Regelverfahren lief bisher nur mit der Steckdose. Mit der internen Messung ist es nur in der Simulation getestet.
+Manche Geräte melden immer 0 W ([Issue 54](https://github.com/pymitsubishi/homeassistant-mitsubishi/issues/54)). Sie brauchen eine messende Steckdose oder einen Zähler. Am Testgerät lag die interne Messung 2 % neben der Steckdose, kam aber rund 55 Sekunden später. Das Regelverfahren lief überwiegend mit der Steckdose. Mit der internen Messung läuft es erst seit Kurzem.
 
 ## Installation
 

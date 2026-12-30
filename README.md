@@ -45,7 +45,7 @@ It also **switches the fan** between a quiet and a stronger mode. This turned ou
 | Fan stage (recommended) | *Power mode* (homeassistant-mitsubishi) or `stage_sensor` (ESPHome) |
 | Home Assistant | 2026.10 or newer |
 
-Some units always report 0 W ([issue 54](https://github.com/pymitsubishi/homeassistant-mitsubishi/issues/54)). They need a smart plug or meter. On the test unit the built-in reading was within 2 % of a plug but about 55 seconds late. The control method was only used with the plug so far. With the built-in reading it is tested in simulation only.
+Some units always report 0 W ([issue 54](https://github.com/pymitsubishi/homeassistant-mitsubishi/issues/54)). They need a smart plug or meter. On the test unit the built-in reading was within 2 % of a plug but about 55 seconds late. The control method was mostly used with the plug. With the built-in reading it has only been running for a short time.
 
 ## Installation
 

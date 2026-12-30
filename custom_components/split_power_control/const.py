@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 DOMAIN = "split_power_control"
-VERSION = "0.1.0"
+VERSION = "0.1.2"
 
 CONF_CLIMATE = "climate_entity"
 CONF_POWER = "power_entity"

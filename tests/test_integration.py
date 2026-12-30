@@ -4,10 +4,11 @@ import pytest
 from homeassistant.const import STATE_UNAVAILABLE
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import issue_registry as ir
+from homeassistant.loader import async_get_integration
 from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 from pytest_homeassistant_custom_component.components.diagnostics import get_diagnostics_for_config_entry
 
-from custom_components.split_power_control.const import DOMAIN
+from custom_components.split_power_control.const import DOMAIN, VERSION
 
 from .helpers import CLIMATE, HALL, OUTDOOR, OUTPUT, POWER, ROOM, STAGE, STATUS, SWITCH, FakeUnit, setup, value
 from .plant import Plant
@@ -424,6 +425,10 @@ async def test_stage_is_estimated_without_sensor(hass, unit):
     unit.power = 12.0
     await unit.minutes(1)
     assert hass.states.get(STATUS).attributes["stage"] == 0
+
+
+async def test_versions_match(hass):
+    assert (await async_get_integration(hass, DOMAIN)).version == VERSION
 
 
 async def test_diagnostics_contain_no_entity_ids(hass, hass_client, unit):
